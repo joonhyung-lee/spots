@@ -7,60 +7,44 @@
 
 <sup>1</sup>Korea University, <sup>2</sup>Chungang University
 
-### [[`Project Page`](https://joonhyung-lee.github.io/spots/)] [[`Paper`](https://arxiv.org/abs/2309.13937)] [[`Code`](https://github.com/joonhyung-lee/spots)] [[`Video`](https://youtu.be/VMKTP8b7vdM?si=O75epjfK8QFqq-a2)]
+### [[`Project Page`](https://joonhyung-lee.github.io/spots/)] [[`Paper`](https://arxiv.org/abs/2309.13937)] [[`Video`](https://youtu.be/VMKTP8b7vdM?si=O75epjfK8QFqq-a2)]
 
 </div>
 
-## 📃 Abstract
+## Quick Starts
 
-Pick-and-place is one of the fundamental tasks in robotics research. However, the attention has been mostly focused on the “pick” task, leaving the “place” task relatively unexplored. In this paper, we address the problem of placing objects in the context of a teleoperation framework. Particularly, we focus on two aspects of the place task: stability robustness and contextual reasonableness of object placements. Our proposed method combines simulation-driven physical stability verification via real-to-sim and the semantic reasoning capability of large language models. In other words, given place context information (e.g., user preferences, object to place, and current scene information), our proposed method outputs a probability distribution over the possible placement candidates, considering the robustness and reasonableness of the place task. Our proposed method is extensively evaluated in two simulation and one real world environments and we show that our method can greatly increase the physical plausibility of the placement as well as contextual soundness while considering user preferences.
+Run from the repository root with [uv](https://docs.astral.sh/uv/). Viser opens in your browser. No API key is required.
 
-## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/#interactive-demo)
+```sh
+uv sync
+uv run spots.py white-rack
+```
 
-Press **Play** to compare UR5e pick-and-place motions. Click a score to isolate one proposal.
+Select a scene to open the interactive demo.
 
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/0.gif" alt="Simulated placements in White Rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=0#interactive-demo">White Rack</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/1.gif" alt="Simulated placements in Black Rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=1#interactive-demo">Black Rack</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/2.gif" alt="Simulated placements in Small Rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=2#interactive-demo">Small Rack</a></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/3.gif" alt="Simulated placements in Bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=3#interactive-demo">Bookshelf</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/4.gif" alt="Simulated placements in Dense Bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=4#interactive-demo">Dense Bookshelf</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/5.gif" alt="Simulated placements in Small Bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=5#interactive-demo">Small Bookshelf</a></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/6.gif" alt="Simulated placements in Books by Genre" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=6#interactive-demo">Books by Genre</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/7.gif" alt="Simulated placements in Books and Glass" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=7#interactive-demo">Books and Glass</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/8.gif" alt="Simulated placements in Category Shelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=8#interactive-demo">Category Shelf</a></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/9.gif" alt="Simulated placements in Category Trays" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=9#interactive-demo">Category Trays</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/10.gif" alt="Simulated placements in Fruit" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=10#interactive-demo">Fruit</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/11.gif" alt="Simulated placements in Can and Trays" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=11#interactive-demo">Can and Trays</a></td>
-  </tr>
-</table>
-
-## News
-
-We are happy to announce that **SPOTS** has been accepted to **ICRA2024**! 😆🎉🎉
-
-## Overview
-
-Official Implementation of the paper ***SPOTS: Stable Placement of Objects with Reasoning in Semi-Autonomous Teleoperation Systems***
-
-![fig_overview](https://github.com/joonhyung-lee/spots/raw/github-page/assets/images/fig_overview.png)
-
-# Simulation
+| [![White Rack video](demo/placement/gallery/0.gif)](https://joonhyung-lee.github.io/spots/?scene=0#interactive-demo)<br>[White Rack](https://joonhyung-lee.github.io/spots/?scene=0#interactive-demo)<br>`uv run spots.py white-rack` | [![Black Rack video](demo/placement/gallery/1.gif)](https://joonhyung-lee.github.io/spots/?scene=1#interactive-demo)<br>[Black Rack](https://joonhyung-lee.github.io/spots/?scene=1#interactive-demo)<br>`uv run spots.py black-rack` | [![Small Rack video](demo/placement/gallery/2.gif)](https://joonhyung-lee.github.io/spots/?scene=2#interactive-demo)<br>[Small Rack](https://joonhyung-lee.github.io/spots/?scene=2#interactive-demo)<br>`uv run spots.py small-rack` |
+| :---: | :---: | :---: |
+| [![Bookshelf video](demo/placement/gallery/3.gif)](https://joonhyung-lee.github.io/spots/?scene=3#interactive-demo)<br>[Bookshelf](https://joonhyung-lee.github.io/spots/?scene=3#interactive-demo)<br>`uv run spots.py bookshelf` | [![Dense Bookshelf video](demo/placement/gallery/4.gif)](https://joonhyung-lee.github.io/spots/?scene=4#interactive-demo)<br>[Dense Bookshelf](https://joonhyung-lee.github.io/spots/?scene=4#interactive-demo)<br>`uv run spots.py dense-bookshelf` | [![Small Bookshelf video](demo/placement/gallery/5.gif)](https://joonhyung-lee.github.io/spots/?scene=5#interactive-demo)<br>[Small Bookshelf](https://joonhyung-lee.github.io/spots/?scene=5#interactive-demo)<br>`uv run spots.py small-bookshelf` |
+| [![Books by Genre video](demo/placement/gallery/6.gif)](https://joonhyung-lee.github.io/spots/?scene=6#interactive-demo)<br>[Books by Genre](https://joonhyung-lee.github.io/spots/?scene=6#interactive-demo)<br>`uv run spots.py books-by-genre` | [![Books and Glass video](demo/placement/gallery/7.gif)](https://joonhyung-lee.github.io/spots/?scene=7#interactive-demo)<br>[Books and Glass](https://joonhyung-lee.github.io/spots/?scene=7#interactive-demo)<br>`uv run spots.py books-and-glass` | [![Category Shelf video](demo/placement/gallery/8.gif)](https://joonhyung-lee.github.io/spots/?scene=8#interactive-demo)<br>[Category Shelf](https://joonhyung-lee.github.io/spots/?scene=8#interactive-demo)<br>`uv run spots.py category-shelf` |
+| [![Category Trays video](demo/placement/gallery/9.gif)](https://joonhyung-lee.github.io/spots/?scene=9#interactive-demo)<br>[Category Trays](https://joonhyung-lee.github.io/spots/?scene=9#interactive-demo)<br>`uv run spots.py category-trays` | [![Fruit video](demo/placement/gallery/10.gif)](https://joonhyung-lee.github.io/spots/?scene=10#interactive-demo)<br>[Fruit](https://joonhyung-lee.github.io/spots/?scene=10#interactive-demo)<br>`uv run spots.py fruit` | [![Can and Trays video](demo/placement/gallery/11.gif)](https://joonhyung-lee.github.io/spots/?scene=11#interactive-demo)<br>[Can and Trays](https://joonhyung-lee.github.io/spots/?scene=11#interactive-demo)<br>`uv run spots.py can-and-trays` |
 
 ### Placement density in 3D
 
-[![White Rack — 35 parallel drops, a weighted KDE and eight sampled placements with relative scores](demo/placement/renders/density.gif)](demo/placement/README.md#white-rack-scoring-example)
+Explore [placement scores](demo/placement/README.md#white-rack-scoring-example) and compare MuJoCo rollouts in Viser.
 
-Surface height shows relative density. We draw eight locations with probability proportional to their scores.
+```sh
+uv run python -m demo.placement.viewer
+```
 
-[Local comparison](demo/placement/index.html) · [Viewer setup](demo/placement/README.md) · `python -m demo.placement.viewer`
+## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/#interactive-demo)
+
+Press **Play** to compare motions. Select a score to isolate one candidate.
+
+## Abstract
+
+SPOTS helps teleoperators choose where to place an object. It combines physical stability estimates from real-to-sim rollouts with language-based reasoning about the scene and the user's preferences. We evaluated the method in two simulated environments and one real-world setting.
+
+[Scene models](asset/) | [Research notebooks](demo/scene/) | [Reproduction guide](demo/placement/README.md)
 
 ### Dish Rack Scene
 <p float="left">
@@ -110,7 +94,7 @@ The task is **To place the book into a bookshelf**.
 **Execution File (Jupyter Notebook)**:
 You can find the execution code [here](https://github.com/joonhyung-lee/spots/tree/main/demo/scene/office_bookshelf):
 - [office_bookshelf.ipynb](https://github.com/joonhyung-lee/spots/blob/main/demo/scene/office_bookshelf/office_bookshelf_dense_method.ipynb)
-- [office_bookshelf_genre.ipynb](https://github.com/joonhyung-lee/spots/blob/main/demo/scene/office_bookshelf/office_bookshelf_genre_method.ipynb)
+- [office_bookshelf_genre.ipynb](https://github.com/joonhyung-lee/spots/blob/main/demo/scene/office_bookshelf/office_bookshelf_genre.ipynb)
 
 ### C) Category Scene
 The task is **To place the object into a shelf**.
@@ -125,3 +109,18 @@ You can find the execution code [here](https://github.com/joonhyung-lee/spots/bl
 ### Utility Code
 - [mujoco_parser.py](https://github.com/joonhyung-lee/spots/blob/main/utils/mujoco_parser.py): Contains all functions related to the MuJoCo engine
 - [util.py](https://github.com/joonhyung-lee/spots/blob/main/utils/util.py): Contains helper functions and utilities
+
+## Citation
+
+If you find SPOTS helpful or interesting, we’d appreciate a citation.
+
+```bibtex
+@inproceedings{lee2024spots,
+  title={{SPOTS}: Stable Placement of Objects with Reasoning in Semi-Autonomous Teleoperation Systems},
+  author={Lee, Joonhyung and Park, Sangbeom and Park, Jeongeun and Lee, Kyungjae and Choi, Sungjoon},
+  booktitle={2024 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages={17786--17792},
+  year={2024},
+  doi={10.1109/ICRA57147.2024.10611613}
+}
+```
