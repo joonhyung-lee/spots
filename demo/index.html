@@ -11,7 +11,7 @@
     }
     body {
       margin: 0;
-      color: #162e32;
+      color: #303840;
       background: #fafbfb;
       font:
         15px system-ui,
@@ -21,7 +21,6 @@
       width: min(1440px, 96%);
       margin: auto;
     }
-    header,
     nav,
     footer,
     label {
@@ -30,22 +29,18 @@
       flex-wrap: wrap;
       gap: 14px;
     }
-    header,
     footer {
       justify-content: space-between;
     }
-    header {
-      padding: 24px 0;
-    }
     a {
-      color: #166768;
+      color: #303840;
     }
     button,
     select,
     input {
       font: inherit;
       cursor: pointer;
-      accent-color: #126865;
+      accent-color: #606b76;
     }
     select,
     button {
@@ -56,9 +51,6 @@
       color: inherit;
     }
     button {
-      background: #106562;
-      color: white;
-      border-color: #106562;
       font-weight: 600;
     }
     button:disabled {
@@ -100,8 +92,10 @@
       display: flex;
       align-items: center;
       gap: 16px;
-      background: #102e34;
-      color: #effaf9;
+      background: #fafbfc;
+      border: 1px solid #dbe4e4;
+      border-top: 0;
+      color: #303840;
       padding: 10px 16px;
       border-radius: 0 0 12px 12px;
       font: 500 14px system-ui;
@@ -121,20 +115,21 @@
       min-height: 36px;
     }
     .player select {
-      background: #25454b;
-      color-scheme: dark;
+      background: white;
+      border: 1px solid #d9dfe4;
     }
     .player button:hover,
     .player select:hover {
-      background: #31565a;
+      background: #eef1f4;
     }
     #run {
-      background: #8fefdb;
-      color: #092f33;
+      background: white;
+      border: 1px solid #d9dfe4;
+      color: #303840;
       min-width: 105px;
     }
     #run:hover {
-      background: #c0fff2;
+      background: #eef1f4;
     }
     #run svg,
     #start svg {
@@ -169,8 +164,8 @@
       border-radius: 5px;
       background: linear-gradient(
         to right,
-        #78e6cf var(--done, 100%),
-        #496369 var(--done, 100%)
+        #606b76 var(--done, 100%),
+        #dde2e7 var(--done, 100%)
       );
     }
     #time::-webkit-slider-thumb {
@@ -180,25 +175,25 @@
       border-radius: 50%;
       background: white;
       margin-top: -4.5px;
-      box-shadow: 0 0 0 3px #78e6cf47;
+      box-shadow: 0 0 0 2px #596470;
     }
     #time::-moz-range-track {
       height: 6px;
-      background: #496369;
+      background: #dde2e7;
     }
     #time::-moz-range-progress {
       height: 6px;
-      background: #78e6cf;
+      background: #606b76;
     }
     #time::-moz-range-thumb {
       background: white;
-      border: none;
+      border: 2px solid #596470;
     }
     .clock {
       white-space: nowrap;
     }
     .total {
-      color: #b9cbce;
+      color: #606b76;
     }
     nav {
       justify-content: space-between;
@@ -294,7 +289,7 @@
       display: grid;
       gap: 4px;
       width: clamp(180px, 27%, 290px);
-      color: #39545a;
+      color: #303840;
       font: 500 13px system-ui;
     }
     #bar {
@@ -313,14 +308,7 @@
     .embedded main {
       width: 100%;
     }
-    .embedded header {
-      justify-content: center;
-      padding: 0 0 14px;
-    }
     .embedded footer {
-      display: none;
-    }
-    .embedded header a {
       display: none;
     }
     .embedded #stage {
@@ -328,7 +316,7 @@
     }
     #reset {
       background: white;
-      color: #195655;
+      color: #303840;
       border-color: #c2d3d3;
     }
     main {
@@ -350,7 +338,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      background: #f5f8f8;
+      background: #f7f8fa;
       border-radius: 12px;
       padding: 16px;
     }
@@ -366,8 +354,7 @@
     #gallery span {
       display: grid;
       place-items: center;
-      flex: 1;
-      padding: 6px 3px;
+      padding: 7px 3px;
       font-weight: 400;
       line-height: 1.25;
       text-align: center;
@@ -378,19 +365,17 @@
       .embedded #stage {
         height: clamp(400px, 40vw, 555px);
       }
-      header {
-        padding: 0 0 14px;
-      }
     }
     #gallery button {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
       min-width: 0;
       padding: 0;
       overflow: hidden;
-      font-size: 12px;
-      color: #344d51;
+      font-size: clamp(12px, 1vw, 14px);
+      color: #303840;
       background: white;
       border: 1px solid #dee7e7;
       border-radius: 10px;
@@ -403,13 +388,29 @@
       margin: 0;
     }
     #gallery button:hover {
-      border-color: #629e99;
+      border-color: #828b95;
     }
     #gallery button[aria-pressed="true"] {
-      background: #def6f1;
-      color: #095551;
-      outline: 2px solid #117771;
+      background: #eef1f4;
+      color: #303840;
+      outline: 2px solid #606b76;
       outline-offset: -2px;
+    }
+    #gallery.guide button[aria-pressed="true"] {
+      outline-color: #cf3037;
+    }
+    #gallery.guide button[aria-pressed="true"]::after {
+      content: "Click Here!";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 4px;
+      border-radius: 4px;
+      background: #fffc;
+      color: #bc2029;
+      font-size: clamp(10px, 0.85vw, 12px);
+      white-space: nowrap;
     }
     @media (max-width: 959px) {
       main {
@@ -467,10 +468,6 @@
       }
     }
     @media (max-width: 670px) {
-      header {
-        padding: 12px 0;
-        gap: 6px;
-      }
       #stage {
         height: 50vh;
       }
@@ -478,8 +475,7 @@
         top: 6px;
         left: 6px;
       }
-      a,
-      header select {
+      a {
         font-size: 13px;
       }
       .player {
@@ -537,18 +533,73 @@
   <main>
     <section class="sidebar">
       <h2>Gallery</h2>
-      <div id="gallery" aria-label="Scene previews">
+      <div id="gallery" class="guide" aria-label="Scene previews">
         <h3>Dish rack</h3>
+        <button disabled aria-label="White rack">
+          <img src="./gallery/0.gif" loading="lazy" alt="" /><span
+            >White rack</span
+          >
+        </button>
+        <button disabled aria-label="Black rack">
+          <img src="./gallery/1.gif" loading="lazy" alt="" /><span
+            >Black rack</span
+          >
+        </button>
+        <button disabled aria-label="Small rack">
+          <img src="./gallery/2.gif" loading="lazy" alt="" /><span
+            >Small rack</span
+          >
+        </button>
         <h3>Bookshelf</h3>
+        <button disabled aria-label="Bookshelf">
+          <img src="./gallery/3.gif" loading="lazy" alt="" /><span
+            >Bookshelf</span
+          >
+        </button>
+        <button disabled aria-label="Dense bookshelf">
+          <img src="./gallery/4.gif" loading="lazy" alt="" /><span
+            >Dense bookshelf</span
+          >
+        </button>
+        <button disabled aria-label="Small bookshelf">
+          <img src="./gallery/5.gif" loading="lazy" alt="" /><span
+            >Small bookshelf</span
+          >
+        </button>
+        <button disabled aria-label="Books by genre">
+          <img src="./gallery/6.gif" loading="lazy" alt="" /><span
+            >Books by genre</span
+          >
+        </button>
+        <button disabled aria-label="Books and glass">
+          <img src="./gallery/7.gif" loading="lazy" alt="" /><span
+            >Books and glass</span
+          >
+        </button>
+        <button disabled aria-label="Category shelf">
+          <img src="./gallery/8.gif" loading="lazy" alt="" /><span
+            >Category shelf</span
+          >
+        </button>
         <h3>Category</h3>
+        <button disabled aria-label="Category trays">
+          <img src="./gallery/9.gif" loading="lazy" alt="" /><span
+            >Category trays</span
+          >
+        </button>
+        <button disabled aria-label="Fruit">
+          <img src="./gallery/10.gif" loading="lazy" alt="" /><span>Fruit</span>
+        </button>
+        <button disabled aria-label="Can and trays">
+          <img src="./gallery/11.gif" loading="lazy" alt="" /><span
+            >Can and trays</span
+          >
+        </button>
       </div>
     </section>
     <section class="demo">
       <h2>Interactive Demo</h2>
-      <header>
-        <select id="scene" aria-label="Scene"></select
-        ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
-      </header>
+
       <div id="stage">
         <div id="scores"></div>
         <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
@@ -634,9 +685,9 @@
       </nav>
     </section>
     <footer>
-      <span>Drag to orbit · Scroll to zoom</span
-      ><a href="../">Project page ↗</a>
+      <span>Drag to orbit · Scroll to zoom</span><a href="../">Project page ↗</a
+      ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </html>
