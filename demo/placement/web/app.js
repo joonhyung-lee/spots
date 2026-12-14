@@ -1,6 +1,9 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 const $ = (id) => document.getElementById(id);
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(40, 1, 0.01, 12),
@@ -67,16 +70,17 @@ function render() {
     const front = planes.map(
       ([x, y, z, d]) => eye.x * x + eye.y * y + eye.z * z > d,
     );
-    const geometry = mesh.children[0].geometry,
-      indices = geometry.index;
+    const geometry = mesh.children[0].geometry;
+    const buffer = geometry.attributes.instanceStart.data;
     let n = 0;
-    for (const [a, b, i, j] of edges)
-      if (front[a] !== front[b]) {
-        indices.array[n++] = i;
-        indices.array[n++] = j;
-      }
-    geometry.setDrawRange(0, n);
-    indices.needsUpdate = true;
+    for (const [a, b, i, j] of edges) {
+      if (front[a] === front[b]) continue;
+      buffer.array.set(config.outline.vertices[i], n);
+      buffer.array.set(config.outline.vertices[j], n + 3);
+      n += 6;
+    }
+    geometry.instanceCount = n / 6;
+    buffer.needsUpdate = true;
   }
   renderer.render(scene, camera);
 }
@@ -112,10 +116,41 @@ function focus() {
   controls.update();
   render();
 }
+let selected = -1;
+function showScores(ids) {
+  selected = -1;
+  const buttons = ids.map((id, i) => {
+    const score = config.scores[id];
+    const ink =
+      score >= 0.95 ? "#d7470e" : score >= 0.5 ? "#085bb9" : "#66798a";
+    const rim = targets[i].children[0];
+    rim.material.color.set(ink);
+    rim.material.linewidth = 1.2 + score * 1.6;
+    rim.renderOrder = 2 + score;
+    const button = document.createElement("button");
+    button.style.setProperty("--ink", ink);
+    button.textContent = score.toFixed(2);
+    button.title = "Isolate trial " + (i + 1);
+    button.setAttribute(
+      "aria-label",
+      button.title + ", relative density " + button.textContent,
+    );
+    button.setAttribute("aria-pressed", "false");
+    button.onclick = () => {
+      selected = selected === i ? -1 : i;
+      buttons.forEach((b, j) =>
+        b.setAttribute("aria-pressed", String(selected === j)),
+      );
+      draw(+$("time").value);
+    };
+    return button;
+  });
+  $("scores").replaceChildren(...buttons);
+}
 function draw(k) {
   $("time").value = k;
   targets.forEach((mesh, i) => {
-    mesh.visible = i < paths.length;
+    mesh.visible = i < paths.length && (selected === -1 || selected === i);
     if (!mesh.visible) return;
     const [x, y, z, w, a, b, c] = paths[i][k];
     mesh.position.set(x, y, z);
@@ -141,6 +176,7 @@ function play() {
 }
 function busy(flag) {
   for (const id of ["run", "scene", "count", "time"]) $(id).disabled = flag;
+  for (const button of $("scores").children) button.disabled = flag;
 }
 function dispose() {
   if (!world) return;
@@ -182,21 +218,13 @@ async function load() {
       side: T.FrontSide,
     });
     item.castShadow = false;
-    const edgeGeometry = new T.BufferGeometry();
-    edgeGeometry.setAttribute(
-      "position",
-      new T.Float32BufferAttribute(config.outline.vertices.flat(), 3),
+    const geometry = new LineSegmentsGeometry();
+    geometry.setPositions(new Float32Array(config.outline.edges.length * 6));
+    const rim = new LineSegments2(
+      geometry,
+      new LineMaterial({ transparent: true, depthWrite: false }),
     );
-    edgeGeometry.setIndex(
-      new T.Uint32BufferAttribute(
-        new Uint32Array(config.outline.edges.length * 2),
-        1,
-      ),
-    );
-    const rim = new T.LineSegments(
-      edgeGeometry,
-      new T.LineBasicMaterial({ transparent: true, depthWrite: false }),
-    );
+    rim.frustumCulled = false;
     rim.renderOrder = 2;
     item.add(rim);
     world.add(item);
@@ -232,15 +260,10 @@ async function simulate(change, animate) {
   try {
     if (change) await load();
     const count = Math.min(config.poses.length, +$("count").value);
-    const poses = Array.from({ length: count }, (_, i) => {
-      const id = Math.round(
-        (i * (config.poses.length - 1)) / Math.max(1, count - 1),
-      );
-      targets[i].children[0].material.color
-        .set(0x72babb)
-        .lerp(new T.Color(0x003547), config.scores[id]);
-      return config.poses[id];
-    });
+    const ids = Array.from({ length: count }, (_, i) =>
+      Math.round((i * (config.poses.length - 1)) / Math.max(1, count - 1)),
+    );
+    const poses = ids.map((id) => config.poses[id]);
     const chunk = Math.ceil(count / workers.length);
     paths = (
       await Promise.all(
@@ -259,6 +282,7 @@ async function simulate(change, animate) {
         ),
       )
     ).flat();
+    if (change || $("scores").childElementCount !== count) showScores(ids);
     $("state").textContent =
       config.name + " · " + count + (count === 1 ? " trial" : " trials");
     if (animate) play();
@@ -286,6 +310,13 @@ $("density").onchange = () => {
   maps.forEach((m) => (m.visible = $("density").checked));
   render();
 };
+if (window.frameElement) {
+  document.body.classList.add("embedded");
+  const frame = window.frameElement;
+  new ResizeObserver(([entry]) => {
+    frame.style.height = Math.ceil(entry.contentRect.height) + "px";
+  }).observe(document.querySelector("main"));
+}
 const initial = Number(new URLSearchParams(location.search).get("scene"));
 if (names[initial]) $("scene").value = initial;
 simulate(true, false);

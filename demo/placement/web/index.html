@@ -115,11 +115,61 @@
       border-top: 1px solid #dae4e3;
       padding: 15px 0;
     }
-    i {
-      width: 65px;
-      height: 9px;
-      background: linear-gradient(90deg, #a3d9d6, #00435a);
-      border-radius: 3px;
+    #scores {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+    #scores button {
+      font: 600 13px system-ui;
+      font-variant-numeric: tabular-nums;
+      color: #253946;
+      background: white;
+      border: 1px solid #dae2e5;
+      border-top: 4px solid var(--ink);
+      padding: 5px 9px;
+      border-radius: 4px;
+    }
+    #scores button:hover,
+    #scores button[aria-pressed="true"] {
+      background: var(--ink);
+      color: white;
+    }
+    .embedded {
+      background: white;
+    }
+    .embedded main {
+      width: 100%;
+    }
+    .embedded header {
+      justify-content: center;
+      padding: 0 0 14px;
+    }
+    .embedded header .keys,
+    .embedded a,
+    .embedded footer > span {
+      display: none;
+    }
+    .embedded #stage {
+      height: clamp(315px, 52vw, 490px);
+    }
+    .embedded footer {
+      justify-content: center;
+    }
+    @media (max-width: 860px) {
+      #scores {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      footer,
+      .keys {
+        justify-content: center;
+      }
+      nav {
+        gap: 10px;
+      }
+      #time {
+        flex-basis: 100%;
+      }
     }
     #reset {
       background: white;
@@ -160,6 +210,47 @@
         font-size: 14px;
       }
     }
+    @media (max-width: 860px) {
+      nav {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 10px 8px;
+      }
+      #time {
+        width: 100%;
+        min-width: 0;
+      }
+      #reset {
+        grid-row: 1;
+        grid-column: 3;
+      }
+      #time {
+        grid-row: 1;
+        grid-column: 2;
+      }
+      nav label {
+        justify-content: center;
+      }
+      nav label input[type="range"] {
+        width: 100%;
+        min-width: 0;
+      }
+      nav label input[type="checkbox"] {
+        width: auto;
+      }
+      #reset,
+      #run,
+      #count {
+        padding: 8px;
+        font-size: 14px;
+      }
+    }
+    #scores:has(button:only-child) {
+      grid-template-columns: auto;
+    }
+    #scores:has(button:nth-child(4):last-child) {
+      grid-template-columns: repeat(4, 1fr);
+    }
   </style>
   <main>
     <header>
@@ -190,14 +281,17 @@
       <label
         >Fill<input id="fill" type="range" min="0" max="100" value="35"
       /></label>
-      <label>Density<input type="checkbox" id="density" checked /></label>
+      <label>Map<input type="checkbox" id="density" checked /></label>
       <button id="reset">Reset view</button>
     </nav>
     <footer>
-      <div class="keys"><i></i>Dark outlines show higher release density</div>
+      <div class="keys">
+        Relative density
+        <div id="scores"></div>
+      </div>
       <span>Drag to orbit · Scroll to zoom</span
       ><a href="../">Project page ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </html>

@@ -1,36 +1,3 @@
-## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/demo/)
-
-We refactored the placement scoring code and added an interactive **MuJoCo** demo. Choose a scene and press **Simulate** to test up to eight placements at once. No installation or API key is required.
-
-Each translucent object shows an independent trial. Darker outlines indicate higher placement density at release. Click a scene name to try it.
-
-<table>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/0.gif" alt="Simulated placements in White rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=0">White rack</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/1.gif" alt="Simulated placements in Black rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=1">Black rack</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/2.gif" alt="Simulated placements in Small rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=2">Small rack</a></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/3.gif" alt="Simulated placements in Bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=3">Bookshelf</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/4.gif" alt="Simulated placements in Dense bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=4">Dense bookshelf</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/5.gif" alt="Simulated placements in Small bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=5">Small bookshelf</a></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/6.gif" alt="Simulated placements in Books by genre" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=6">Books by genre</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/7.gif" alt="Simulated placements in Books and glass" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=7">Books and glass</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/8.gif" alt="Simulated placements in Category shelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=8">Category shelf</a></td>
-  </tr>
-  <tr>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/9.gif" alt="Simulated placements in Category trays" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=9">Category trays</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/10.gif" alt="Simulated placements in Fruit" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=10">Fruit</a></td>
-    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/11.gif" alt="Simulated placements in Can and trays" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/demo/?scene=11">Can and trays</a></td>
-  </tr>
-</table>
-
-The browser simulates free releases from recorded candidates and local variants. It uses precomputed density maps and runs physics on your device. [How it works and what the demo covers](demo/placement/README.md)
-
----
-
 <div align="center">
 
 <h1 align="center">SPOTS: Stable Placement of Objects with Reasoning in Semi-Autonomous Teleoperation Systems</h1>
@@ -48,10 +15,36 @@ The browser simulates free releases from recorded candidates and local variants.
 
 Pick-and-place is one of the fundamental tasks in robotics research. However, the attention has been mostly focused on the “pick” task, leaving the “place” task relatively unexplored. In this paper, we address the problem of placing objects in the context of a teleoperation framework. Particularly, we focus on two aspects of the place task: stability robustness and contextual reasonableness of object placements. Our proposed method combines simulation-driven physical stability verification via real-to-sim and the semantic reasoning capability of large language models. In other words, given place context information (e.g., user preferences, object to place, and current scene information), our proposed method outputs a probability distribution over the possible placement candidates, considering the robustness and reasonableness of the place task. Our proposed method is extensively evaluated in two simulation and one real world environments and we show that our method can greatly increase the physical plausibility of the placement as well as contextual soundness while considering user preferences.
 
+## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/#interactive-demo)
+
+Choose a scene and press **Simulate**. Click a score to isolate one placement. [Scoring changes](demo/placement/README.md#scoring-changes)
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/0.gif" alt="Simulated placements in White rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=0#interactive-demo">White rack</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/1.gif" alt="Simulated placements in Black rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=1#interactive-demo">Black rack</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/2.gif" alt="Simulated placements in Small rack" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=2#interactive-demo">Small rack</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/3.gif" alt="Simulated placements in Bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=3#interactive-demo">Bookshelf</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/4.gif" alt="Simulated placements in Dense bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=4#interactive-demo">Dense bookshelf</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/5.gif" alt="Simulated placements in Small bookshelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=5#interactive-demo">Small bookshelf</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/6.gif" alt="Simulated placements in Books by genre" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=6#interactive-demo">Books by genre</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/7.gif" alt="Simulated placements in Books and glass" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=7#interactive-demo">Books and glass</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/8.gif" alt="Simulated placements in Category shelf" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=8#interactive-demo">Category shelf</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/9.gif" alt="Simulated placements in Category trays" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=9#interactive-demo">Category trays</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/10.gif" alt="Simulated placements in Fruit" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=10#interactive-demo">Fruit</a></td>
+    <td align="center" width="33%"><img src="https://raw.githubusercontent.com/joonhyung-lee/spots/main/demo/placement/gallery/11.gif" alt="Simulated placements in Can and trays" width="100%"><br><a href="https://joonhyung-lee.github.io/spots/?scene=11#interactive-demo">Can and trays</a></td>
+  </tr>
+</table>
+
 ## News
 
 We are happy to announce that **SPOTS** has been accepted to **ICRA2024**! 😆🎉🎉
-[Run the placement demo in your browser](https://joonhyung-lee.github.io/spots/demo/).
 
 ## Overview
 

@@ -2,9 +2,13 @@
 
 ## Browser demo
 
-[Open the placement lab](https://joonhyung-lee.github.io/spots/demo/).
+[Open the placement lab](https://joonhyung-lee.github.io/spots/#interactive-demo).
 Select **1**, **4** or **8** trials and press **Simulate**. Drag the timeline
-to inspect contact. **Fill** adjusts opacity and **Density** toggles the map.
+to inspect contact. **Fill** adjusts opacity and **Map** toggles the density overlay.
+Click a score to isolate a trial. Click it again to show all trials.
+Thicker strokes indicate higher relative density. Orange starts at 0.95,
+blue at 0.50, and gray marks lower values. Scores are relative to the
+highest clear release in each scene, not probabilities of success.
 The camera supports orbit, pan and zoom.
 
 The browser runs MuJoCo 3.11.0 in WebAssembly workers for 2.4 simulated
