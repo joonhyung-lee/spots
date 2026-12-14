@@ -91,10 +91,51 @@
       top: 10px;
       left: 10px;
     }
+    #ego,
+    #pose {
+      position: absolute;
+      right: 10px;
+      pointer-events: none;
+      border: 1px solid #d5dce2;
+      border-radius: 7px;
+      color: #36424d;
+      font-size: 11px;
+      z-index: 1;
+    }
+    #ego {
+      top: 10px;
+      width: min(27%, 220px, 32vh);
+      aspect-ratio: 1.5;
+      box-shadow: 0 0 0 2px white;
+    }
+    #ego span {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: #ffffffde;
+    }
+    #pose {
+      bottom: 10px;
+      background: #ffffffeb;
+      padding: 5px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    #pose div {
+      display: grid;
+      grid-template-columns: repeat(4, 4em);
+      text-align: center;
+      font-size: 12px;
+    }
+    #pose small {
+      color: #637384;
+      display: block;
+    }
     #grip {
       position: absolute;
-      right: 8px;
-      top: 8px;
+      left: 10px;
+      top: 44px;
       font-size: 12px;
       padding: 5px 8px;
       background: #fff;
@@ -108,10 +149,10 @@
       display: none;
     }
     #warning {
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      white-space: nowrap;
+      bottom: 10px;
+      left: 10px;
+      max-width: calc(100% - 240px);
+      white-space: normal;
       color: #963b18;
     }
     #scores .blocked span::after {
@@ -581,7 +622,7 @@
         <h3>Dish Rack</h3>
         <button disabled aria-label="White Rack">
           <img
-            src="./gallery/0.gif?v=10"
+            src="./gallery/0.gif?v=11"
             loading="eager"
             fetchpriority="high"
             onerror="
@@ -592,59 +633,59 @@
           /><span>White Rack</span>
         </button>
         <button disabled aria-label="Black Rack">
-          <img src="./gallery/1.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/1.gif?v=11" loading="lazy" alt="" /><span
             >Black Rack</span
           >
         </button>
         <button disabled aria-label="Small Rack">
-          <img src="./gallery/2.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/2.gif?v=11" loading="lazy" alt="" /><span
             >Small Rack</span
           >
         </button>
         <h3>Bookshelf</h3>
         <button disabled aria-label="Bookshelf">
-          <img src="./gallery/3.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/3.gif?v=11" loading="lazy" alt="" /><span
             >Bookshelf</span
           >
         </button>
         <button disabled aria-label="Dense Bookshelf">
-          <img src="./gallery/4.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/4.gif?v=11" loading="lazy" alt="" /><span
             >Dense Bookshelf</span
           >
         </button>
         <button disabled aria-label="Small Bookshelf">
-          <img src="./gallery/5.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/5.gif?v=11" loading="lazy" alt="" /><span
             >Small Bookshelf</span
           >
         </button>
         <button disabled aria-label="Books by Genre">
-          <img src="./gallery/6.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/6.gif?v=11" loading="lazy" alt="" /><span
             >Books by Genre</span
           >
         </button>
         <button disabled aria-label="Books and Glass">
-          <img src="./gallery/7.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/7.gif?v=11" loading="lazy" alt="" /><span
             >Books and Glass</span
           >
         </button>
         <button disabled aria-label="Category Shelf">
-          <img src="./gallery/8.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/8.gif?v=11" loading="lazy" alt="" /><span
             >Category Shelf</span
           >
         </button>
         <h3>Category</h3>
         <button disabled aria-label="Category Trays">
-          <img src="./gallery/9.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/9.gif?v=11" loading="lazy" alt="" /><span
             >Category Trays</span
           >
         </button>
         <button disabled aria-label="Fruit">
-          <img src="./gallery/10.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/10.gif?v=11" loading="lazy" alt="" /><span
             >Fruit</span
           >
         </button>
         <button disabled aria-label="Can and Trays">
-          <img src="./gallery/11.gif?v=10" loading="lazy" alt="" /><span
+          <img src="./gallery/11.gif?v=11" loading="lazy" alt="" /><span
             >Can and Trays</span
           >
         </button>
@@ -655,6 +696,14 @@
 
       <div id="stage">
         <div id="scores"></div>
+        <div id="ego" hidden><span>Ego view</span></div>
+        <div id="pose" hidden>
+          <span id="objectId"></span> · Quaternion
+          <div>
+            <small>w</small><small>x</small><small>y</small><small>z</small>
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
         <span
           id="phase"
           title="Both pads above 0.1 N · isolate a proposal for individual pad forces"
@@ -731,7 +780,7 @@
         <label title="MuJoCo dynamics replay · Click a score for pad forces"
           >UR5e<input type="checkbox" id="arm" checked disabled
         /></label>
-        <label>Map<input type="checkbox" id="density" checked /></label>
+        <label>Heatmap<input type="checkbox" id="density" checked /></label>
         <div
           class="legend"
           title="Release density relative to the highest clear placement"
@@ -751,5 +800,5 @@
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=10"></script>
+  <script type="module" src="./app.js?v=11"></script>
 </html>
