@@ -34,6 +34,7 @@ def capture(page, index):
     if index:
         page.locator("#gallery button").nth(index).click()
     page.wait_for_function("!document.querySelector('#run').disabled")
+    page.check("#arm")
     page.click("#run")
     page.wait_for_function("!document.querySelector('#run').disabled")
     status = page.locator("#gallery button[aria-pressed=true] span").inner_text()
@@ -46,6 +47,20 @@ def capture(page, index):
         "0.75",
         "1",
     ]
+    # Exercise the complete arm timeline before recording the close-up drop.
+    for frame, phase in [
+        (80, "Grasp"),
+        (250, "Carry"),
+        (400, "Release"),
+        (480, "Retract"),
+    ]:
+        page.locator("#time").fill(str(frame))
+        assert page.locator("#phase").inner_text() == f"UR5e · {phase}"
+    page.locator("#scores button").first.click()
+    assert page.locator("#scores button:visible").count() == 1
+    page.locator("#scores button").first.click()
+    page.uncheck("#arm")
+    assert page.locator("#time").input_value() == "200"
     with TemporaryDirectory() as tmp:
         for number, frame in enumerate(FRAMES):
             pixel_data = page.evaluate(

@@ -17,7 +17,7 @@ Pick-and-place is one of the fundamental tasks in robotics research. However, th
 
 ## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/#interactive-demo)
 
-Select a scene and press **Play**. Click a score to isolate one placement.
+Press **Play** to compare UR5e pick-and-place motions. Click a score to isolate one proposal.
 
 <table>
   <tr>

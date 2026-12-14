@@ -1,3 +1,4 @@
+import { robots, move } from "./robot.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -62,6 +63,15 @@ let world,
   targets = [],
   maps = [],
   animation;
+const fleet = robots(scene);
+let arms = [],
+  motion;
+function releaseFrame() {
+  return $("arm").checked ? 400 : 0;
+}
+function end() {
+  return releaseFrame() + 200;
+}
 const loadTexture = new T.TextureLoader();
 function render() {
   for (const mesh of targets) {
@@ -112,6 +122,13 @@ function focus() {
   } else {
     mid[2] = 0.82;
     offset = [0.55, -0.81, 1.4];
+  }
+  if ($("arm").checked) {
+    const shelf = index >= 3 && index <= 8;
+    mid.splice(0, 3, ...(shelf ? [0.46, 0.04, 1.08] : [0.73, 0.04, 1.06]));
+    offset = shelf ? [-0.83, -1.62, 0.8] : [0.72, -1.53, 1.04];
+    const scale = Math.max(1, 1.04 / camera.aspect);
+    offset = offset.map((x) => x * scale);
   }
   controls.target.set(...mid);
   camera.position.copy(controls.target).add(new T.Vector3(...offset));
@@ -200,6 +217,10 @@ function showScores(ids) {
   const buttons = ids.map((id, i) => {
     const score = config.scores[id];
     const ink = densityColor(score);
+    arms[i].track = motion.tracks[id];
+    arms[i].root.position.set(...motion.base);
+    arms[i].material.color.set(ink).lerp(new T.Color(0xffffff), 0.4);
+    arms[i].blocked = motion.blocked[id];
     targets[i].userData.score = score;
     const rim = targets[i].children[0];
     rim.material.color.set(ink);
@@ -218,6 +239,7 @@ function showScores(ids) {
       (i + 1) +
       " · Relative density " +
       Number(score.toPrecision(5));
+    if (arms[i].blocked) button.title += " · UR5e path intersects the scene";
     button.setAttribute("aria-label", "Isolate " + button.title);
     button.setAttribute("aria-pressed", "false");
     button.onclick = () => {
@@ -232,19 +254,46 @@ function showScores(ids) {
   $("scores").replaceChildren(...buttons);
   updateFill();
 }
+const phases = [
+  [64, "Approach"],
+  [100, "Grasp"],
+  [176, "Lift"],
+  [312, "Carry"],
+  [400, "Place"],
+  [432, "Release"],
+  [520, "Retract"],
+  [Infinity, "Settle"],
+];
 function draw(k) {
   $("time").value = k;
-  $("time").style.setProperty("--done", k / 2 + "%");
+  $("time").style.setProperty("--done", (100 * k) / end() + "%");
   const seconds = (k * 0.012).toFixed(2);
   $("elapsed").value = seconds;
   $("time").setAttribute("aria-valuetext", seconds + " seconds");
+  const phase = phases.find(([until]) => k < until)[1];
+  $("phase").textContent = $("arm").checked ? "UR5e · " + phase : "";
+  let blocked = false;
   targets.forEach((mesh, i) => {
     mesh.visible = i < paths.length && (selected === -1 || selected === i);
+    const arm = arms[i];
+    arm.root.visible = mesh.visible && $("arm").checked;
     if (!mesh.visible) return;
-    const [x, y, z, w, a, b, c] = paths[i][k];
+    $("scores").children[i].classList.toggle(
+      "blocked",
+      arm.root.visible && arm.blocked,
+    );
+    blocked ||= arm.root.visible && arm.blocked;
+    const [x, y, z, w, a, b, c] = paths[i][Math.max(0, k - releaseFrame())];
     mesh.position.set(x, y, z);
     mesh.quaternion.set(a, b, c, w);
+    if (arm.root.visible) {
+      arm.material.opacity =
+        (selected === -1 && paths.length > 1 ? 0.23 : 0.58) *
+        (0.65 + mesh.userData.score * 0.35);
+      move(arm, arm.track, k, mesh);
+    }
   });
+  $("warning").hidden = !blocked;
   render();
 }
 function setAction(mode, caption) {
@@ -255,7 +304,7 @@ function pause() {
   cancelAnimationFrame(animation);
   animation = null;
   const k = +$("time").value;
-  if (k === 200) setAction("replay", "Replay");
+  if (k === end()) setAction("replay", "Replay");
   else setAction("play", k ? "Resume" : "Play");
 }
 function play() {
@@ -264,7 +313,7 @@ function play() {
     return;
   }
   let frame = +$("time").value;
-  if (frame === 200) {
+  if (frame === end()) {
     frame = 0;
     draw(0);
   }
@@ -272,18 +321,19 @@ function play() {
   let last = performance.now();
   function tick(t) {
     frame = Math.min(
-      200,
+      end(),
       frame + (Math.max(0, t - last) * Number($("speed").value)) / 12,
     );
     last = t;
     draw(Math.floor(frame));
-    if (frame < 200) animation = requestAnimationFrame(tick);
+    if (frame < end()) animation = requestAnimationFrame(tick);
     else pause();
   }
   animation = requestAnimationFrame(tick);
 }
 function busy(flag) {
-  for (const id of ["run", "start", "count", "time"]) $(id).disabled = flag;
+  for (const id of ["run", "start", "count", "time", "arm"])
+    $(id).disabled = flag;
   for (const button of previews) button.disabled = flag;
   for (const button of $("scores").children) button.disabled = flag;
 }
@@ -308,11 +358,15 @@ async function load() {
     gallery.offsetLeft +
     (tile.offsetWidth - gallery.clientWidth) / 2;
   const url = "./data/" + index;
-  const [res, glb] = await Promise.all([
+  const [res, glb, plan, loaded] = await Promise.all([
     fetch(url + ".json"),
     new GLTFLoader().loadAsync(url + ".glb"),
+    fetch(url + "-arm.json").then((r) => r.json()),
+    fleet,
   ]);
   config = await res.json();
+  arms = loaded;
+  motion = plan;
   dispose();
   world = glb.scene;
   scene.add(world);
@@ -374,6 +428,8 @@ async function load() {
 async function simulate(change) {
   pause();
   busy(true);
+  $("phase").textContent = "";
+  $("warning").hidden = true;
   $("state").textContent = change ? "Loading scene…" : "Simulating…";
   try {
     if (change) await load();
@@ -402,7 +458,7 @@ async function simulate(change) {
     ).flat();
     if (change || $("scores").childElementCount !== count) showScores(ids);
     $("state").textContent = "";
-    draw(200);
+    draw(end());
     setAction("play", "Play");
   } catch (err) {
     $("state").textContent = "Unable to load simulation. Reload to retry.";
@@ -411,6 +467,14 @@ async function simulate(change) {
     busy(false);
   }
 }
+$("arm").onchange = () => {
+  pause();
+  $("time").max = end();
+  $("total").textContent = " / " + (end() * 0.012).toFixed(2) + " s";
+  draw(end());
+  setAction("play", "Play");
+  focus();
+};
 $("count").onchange = () => simulate(false);
 $("run").onclick = play;
 $("start").onclick = () => {

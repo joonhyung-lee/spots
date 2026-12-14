@@ -5,9 +5,10 @@
 [Open the placement lab](https://joonhyung-lee.github.io/spots/#interactive-demo).
 **Objects** selects 1, 4 or 8 independent placements of the same object.
 Changing the scene or count runs MuJoCo and shows the final frame.
-**Play** starts at release. Pause, drag the timeline or change playback speed
+**Play** shows the UR5e approaching, grasping, carrying and releasing each
+candidate in parallel. Turn **UR5e** off to replay only the free release. Pause, drag the timeline or change playback speed
 to inspect contact. **Map** toggles the density overlay.
-Click a score to isolate one placement. Click it again to show all placements.
+Click a score to isolate one arm and its placement. Click it again to show all placements.
 The colorbar and labels show release density relative to the highest clear
 release in each scene. The score stays with the object as it falls. It does
 not estimate the probability of a stable landing. Hover for more precision.
@@ -18,8 +19,20 @@ The browser runs MuJoCo 3.11.0 in WebAssembly workers for 2.4 simulated
 seconds. It downloads the scene and candidate data, then computes the trajectories locally. The README GIFs sample these runs more densely near release.
 The last frame is a snapshot, not a stability verdict.
 
-The web export starts from settled props at rest, omits the robot and uses
-compact convex collision components. Each world can move its props. The
+The first 4.8 s use precomputed UR5e inverse kinematics with the repository's
+RG2 finger linkage. Each scene uses a staged pickup and a fixed virtual base.
+The gripper carries the object at a prescribed transform. At release the
+browser starts free-body dynamics from rest while the arm opens and retracts.
+The robot overlay is kinematic. It does not exert forces on the scene.
+
+A † marks a path where the arm or carried object penetrates another scene
+body by more than 1 mm in the sampled collision model. The exporter checks
+every 12 ms through retraction, excluding the released object after handoff.
+These paths stay visible for comparison. The check does not verify grip
+forces, actuator limits or safe hardware operation.
+
+The web export starts from settled props at rest and uses compact convex
+collision components. Each world can move its props. The
 viewer draws one shared background and overlays the target trajectories.
 Outcomes can differ from the desktop simulation. This demo does not run the
 language model, plan grasps, or reproduce the real-robot experiments.
@@ -28,6 +41,7 @@ To rebuild the Pages assets, use the Python environment below with Node.js
 and npm. Supply a separate output directory.
 
 ```sh
+python -m pip install fast-simplification
 sh demo/placement/web/build.sh /tmp/spots-site
 python -m http.server --directory /tmp/spots-site --bind 127.0.0.1 8080
 ```
