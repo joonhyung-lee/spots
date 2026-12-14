@@ -49,7 +49,23 @@ const names = [
   "Fruit",
   "Can and trays",
 ];
-names.forEach((n, i) => $("scene").add(new Option(n, i)));
+const previews = names.map((name, i) => {
+  $("scene").add(new Option(name, i));
+  const button = document.createElement("button");
+  const image = new Image();
+  image.alt = "";
+  image.loading = "lazy";
+  image.src = "./gallery/" + i + ".gif";
+  button.append(image, name);
+  button.onclick = () => {
+    $("scene").value = i;
+    simulate(true);
+    if ((window.frameElement ?? $("stage")).getBoundingClientRect().top < 0)
+      $("stage").scrollIntoView({ block: "start" });
+  };
+  $("gallery").append(button);
+  return button;
+});
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
   () => new Worker("./physics.js", { type: "module" }),
@@ -284,6 +300,7 @@ function play() {
 function busy(flag) {
   for (const id of ["run", "start", "scene", "count", "time"])
     $(id).disabled = flag;
+  for (const button of previews) button.disabled = flag;
   for (const button of $("scores").children) button.disabled = flag;
 }
 function dispose() {
@@ -298,6 +315,15 @@ function dispose() {
 }
 async function load() {
   index = +$("scene").value;
+  previews.forEach((button, i) =>
+    button.setAttribute("aria-pressed", i === index),
+  );
+  const tile = previews[index];
+  const gallery = $("gallery");
+  gallery.scrollLeft =
+    tile.offsetLeft -
+    gallery.offsetLeft +
+    (tile.offsetWidth - gallery.clientWidth) / 2;
   const url = "./data/" + index;
   const [res, glb] = await Promise.all([
     fetch(url + ".json"),

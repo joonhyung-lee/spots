@@ -9,6 +9,8 @@ npm install --prefix "$deps" --no-audit --no-fund @mujoco/mujoco@3.11.0 three@0.
 modules="$deps/node_modules"
 licenses=$(python -c 'import importlib.metadata as m; d=m.distribution("mujoco"); assert d.version=="3.11.0"; print(next(d.locate_file(p).parent for p in d.files if str(p).endswith("licenses/LICENSES_THIRD_PARTY.md")))')
 python -m demo.placement.export_web "$out/data"
+mkdir -p "$out/gallery"
+cp "$web"/../gallery/*.gif "$out/gallery/"
 cp "$web/index.html" "$web/physics.js" "$out/"
 cp "$modules/@mujoco/mujoco/mujoco.js" "$modules/@mujoco/mujoco/mujoco.wasm" "$out/"
 cp "$modules/three/LICENSE" "$out/THREE-LICENSE.txt"

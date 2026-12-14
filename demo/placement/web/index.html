@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   />
-  <link rel="icon" href="data:," /><title>SPOTS · Placement lab</title>
+  <link rel="icon" href="data:," /><title>Interactive Demo</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,8 +24,7 @@
     header,
     nav,
     footer,
-    label,
-    .keys {
+    label {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -37,10 +36,6 @@
     }
     header {
       padding: 24px 0;
-    }
-    strong {
-      font-size: 22px;
-      letter-spacing: 0.065em;
     }
     a {
       color: #166768;
@@ -322,7 +317,6 @@
       justify-content: center;
       padding: 0 0 14px;
     }
-    .embedded header .keys,
     .embedded footer {
       display: none;
     }
@@ -337,11 +331,48 @@
       color: #195655;
       border-color: #c2d3d3;
     }
-    small {
-      font-size: 14px;
-      color: #587273;
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      padding: 4px 0 16px;
+    }
+    #gallery button {
+      min-width: 0;
+      padding: 0 0 8px;
+      overflow: hidden;
+      font-size: 12px;
+      color: #344d51;
+      background: white;
+      border: 1px solid #dee7e7;
+      border-radius: 10px;
+      scroll-snap-align: start;
+    }
+    #gallery img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 384 / 312;
+      margin-bottom: 6px;
+    }
+    #gallery button:hover {
+      border-color: #629e99;
+    }
+    #gallery button[aria-pressed="true"] {
+      background: #def6f1;
+      color: #095551;
+      outline: 2px solid #117771;
+      outline-offset: -2px;
     }
     @media (max-width: 815px) {
+      #gallery {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: max(124px, 28%);
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        gap: 8px;
+        scrollbar-width: thin;
+      }
       .legend {
         order: 5;
         width: min(100%, 400px);
@@ -366,9 +397,6 @@
       header {
         padding: 12px 0;
         gap: 6px;
-      }
-      header small {
-        display: none;
       }
       #stage {
         height: 50vh;
@@ -435,7 +463,6 @@
   </style>
   <main>
     <header>
-      <div class="keys"><strong>SPOTS</strong><small>Placement lab</small></div>
       <select id="scene" aria-label="Scene"></select
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </header>
@@ -522,10 +549,11 @@
       </div>
       <button id="reset">Reset view</button>
     </nav>
+    <section id="gallery" aria-label="Scene previews"></section>
     <footer>
       <span>Drag to orbit · Scroll to zoom</span
       ><a href="../">Project page ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=4"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </html>
