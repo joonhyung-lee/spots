@@ -213,7 +213,7 @@ function showScores(ids) {
     value.textContent = text;
     button.append(value);
     button.title =
-      "Trial " +
+      "Object " +
       (i + 1) +
       " · Relative density " +
       Number(score.toPrecision(5));
@@ -233,6 +233,10 @@ function showScores(ids) {
 }
 function draw(k) {
   $("time").value = k;
+  $("time").style.setProperty("--done", k / 2 + "%");
+  const seconds = (k * 0.012).toFixed(2);
+  $("elapsed").value = seconds;
+  $("time").setAttribute("aria-valuetext", seconds + " seconds");
   targets.forEach((mesh, i) => {
     mesh.visible = i < paths.length && (selected === -1 || selected === i);
     if (!mesh.visible) return;
@@ -242,24 +246,44 @@ function draw(k) {
   });
   render();
 }
+function setAction(mode, caption) {
+  $("run").dataset.mode = mode;
+  $("action").textContent = caption;
+}
+function pause() {
+  cancelAnimationFrame(animation);
+  animation = null;
+  const k = +$("time").value;
+  if (k === 200) setAction("replay", "Replay");
+  else setAction("play", k ? "Resume" : "Play");
+}
 function play() {
-  const start = performance.now();
+  if (animation != null) {
+    pause();
+    return;
+  }
+  let frame = +$("time").value;
+  if (frame === 200) {
+    frame = 0;
+    draw(0);
+  }
+  setAction("pause", "Pause");
+  let last = performance.now();
   function tick(t) {
-    const elapsed = Math.max(0, t - start) / 1000;
-    const frame = Math.min(
+    frame = Math.min(
       200,
-      Math.floor((elapsed < 1.2 ? elapsed / 3 : elapsed - 0.8) / 0.012),
+      frame + (Math.max(0, t - last) * Number($("speed").value)) / 12,
     );
-    draw(frame);
+    last = t;
+    draw(Math.floor(frame));
     if (frame < 200) animation = requestAnimationFrame(tick);
-    else
-      $("state").textContent =
-        "2.4 s · " + paths.length + (paths.length === 1 ? " trial" : " trials");
+    else pause();
   }
   animation = requestAnimationFrame(tick);
 }
 function busy(flag) {
-  for (const id of ["run", "scene", "count", "time"]) $(id).disabled = flag;
+  for (const id of ["run", "start", "scene", "count", "time"])
+    $(id).disabled = flag;
   for (const button of $("scores").children) button.disabled = flag;
 }
 function dispose() {
@@ -338,8 +362,8 @@ async function load() {
   );
   focus();
 }
-async function simulate(change, animate) {
-  cancelAnimationFrame(animation);
+async function simulate(change) {
+  pause();
   busy(true);
   $("state").textContent = change ? "Loading scene…" : "Simulating…";
   try {
@@ -368,10 +392,9 @@ async function simulate(change, animate) {
       )
     ).flat();
     if (change || $("scores").childElementCount !== count) showScores(ids);
-    $("state").textContent =
-      config.name + " · " + count + (count === 1 ? " trial" : " trials");
-    if (animate) play();
-    else draw(200);
+    $("state").textContent = "";
+    draw(200);
+    setAction("play", "Play");
   } catch (err) {
     $("state").textContent = "Unable to load simulation. Reload to retry.";
     console.error(err);
@@ -379,11 +402,15 @@ async function simulate(change, animate) {
     busy(false);
   }
 }
-$("scene").onchange = () => simulate(true, false);
-$("count").onchange = () => simulate(false, false);
-$("run").onclick = () => simulate(false, true);
+$("scene").onchange = () => simulate(true);
+$("count").onchange = () => simulate(false);
+$("run").onclick = play;
+$("start").onclick = () => {
+  draw(0);
+  pause();
+};
 $("time").oninput = () => {
-  cancelAnimationFrame(animation);
+  pause();
   draw(+$("time").value);
 };
 $("reset").onclick = () => {
@@ -391,6 +418,7 @@ $("reset").onclick = () => {
   focus();
 };
 $("fill").oninput = () => {
+  $("pct").value = $("fill").value + "%";
   updateFill();
   render();
 };
@@ -407,4 +435,4 @@ if (window.frameElement) {
 }
 const initial = Number(new URLSearchParams(location.search).get("scene"));
 if (names[initial]) $("scene").value = initial;
-simulate(true, false);
+simulate(true);

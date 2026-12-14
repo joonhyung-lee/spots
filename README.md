@@ -17,7 +17,7 @@ Pick-and-place is one of the fundamental tasks in robotics research. However, th
 
 ## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/#interactive-demo)
 
-Choose a scene and press **Simulate**. Click a score to isolate one placement. [Scoring changes](demo/placement/README.md#scoring-changes)
+Select a scene and press **Play**. Click a score to isolate one placement.
 
 <table>
   <tr>

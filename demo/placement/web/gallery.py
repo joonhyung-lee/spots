@@ -36,8 +36,8 @@ def capture(page, index):
     page.wait_for_function("!document.querySelector('#run').disabled")
     page.click("#run")
     page.wait_for_function("!document.querySelector('#run').disabled")
-    status = page.locator("#state").inner_text()
-    assert "8 trials" in status, status
+    status = page.locator("#scene option:checked").inner_text()
+    assert page.locator("#action").inner_text() == "Pause", status
     assert page.locator("#scores button").count() == 8
     assert page.locator("#ticks span").all_text_contents() == [
         "0",

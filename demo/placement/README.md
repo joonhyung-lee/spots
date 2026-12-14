@@ -3,13 +3,15 @@
 ## Browser demo
 
 [Open the placement lab](https://joonhyung-lee.github.io/spots/#interactive-demo).
-Select **1**, **4** or **8** trials and press **Simulate**. Drag the timeline
-to inspect contact. **Fill** adjusts opacity and **Map** toggles the density overlay.
-Click a score to isolate a trial. Click it again to show all trials.
+**Objects** selects 1, 4 or 8 independent placements of the same object.
+Changing the scene or count runs MuJoCo and shows the final frame.
+**Play** starts at release. Pause, drag the timeline or change playback speed
+to inspect contact. **Map** toggles the density overlay.
+Click a score to isolate one placement. Click it again to show all placements.
 The colorbar and labels show release density relative to the highest clear
 release in each scene. The score stays with the object as it falls. It does
 not estimate the probability of a stable landing. Hover for more precision.
-**Fill** sets the maximum opacity. Low scores retain at least 30% of that level.
+**Opacity** sets the maximum opacity. Low scores retain at least 30% of that level.
 The camera supports orbit, pan and zoom.
 
 The browser runs MuJoCo 3.11.0 in WebAssembly workers for 2.4 simulated
@@ -41,7 +43,7 @@ test server running.
 python demo/placement/web/gallery.py http://127.0.0.1:8080/demo/
 ```
 
-## Scoring changes
+## Placement scoring
 
 The notebooks now share `utils/score_map.py`. The KDE uses a 1 mm minimum
 bandwidth along each principal axis so coplanar candidates need no random

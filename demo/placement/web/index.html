@@ -75,7 +75,7 @@
       background: white;
       position: relative;
       border: 1px solid #dbe4e4;
-      border-radius: 10px;
+      border-radius: 12px 12px 0 0;
       overflow: hidden;
     }
     canvas {
@@ -90,30 +90,144 @@
       pointer-events: none;
       color: #305152;
     }
+    #state:empty {
+      display: none;
+    }
     #state {
       background: #ffffffeb;
       padding: 4px 8px;
       border-radius: 5px;
     }
-    nav {
-      padding: 18px 0;
-      gap: 22px;
-    }
     label {
       gap: 8px;
     }
-    input {
-      width: 100px;
+    .player {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #102e34;
+      color: #effaf9;
+      padding: 10px 16px;
+      border-radius: 0 0 12px 12px;
+      font: 500 14px system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    .player button,
+    .player select {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      padding: 6px;
+      border-radius: 6px;
+      min-height: 36px;
+    }
+    .player select {
+      background: #25454b;
+      color-scheme: dark;
+    }
+    .player button:hover,
+    .player select:hover {
+      background: #31565a;
+    }
+    #run {
+      background: #8fefdb;
+      color: #092f33;
+      min-width: 105px;
+    }
+    #run:hover {
+      background: #c0fff2;
+    }
+    #run svg,
+    #start svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+    #run svg path {
+      display: none;
+    }
+    #run[data-mode="play"] .play,
+    #run[data-mode="pause"] .pause,
+    #run[data-mode="replay"] .replay {
+      display: block;
+    }
+    .track {
+      position: relative;
+      flex: 1;
+      min-width: 70px;
+      display: flex;
+      align-items: center;
     }
     #time {
-      flex: 1;
-      min-width: 120px;
+      appearance: none;
+      margin: 0;
+      width: 100%;
+      height: 32px;
+      background: transparent;
+    }
+    #time::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 5px;
+      background: linear-gradient(
+        to right,
+        #78e6cf var(--done, 100%),
+        #496369 var(--done, 100%)
+      );
+    }
+    #time::-webkit-slider-thumb {
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: white;
+      margin-top: -4.5px;
+      box-shadow: 0 0 0 3px #78e6cf47;
+    }
+    #time::-moz-range-track {
+      height: 6px;
+      background: #496369;
+    }
+    #time::-moz-range-progress {
+      height: 6px;
+      background: #78e6cf;
+    }
+    #time::-moz-range-thumb {
+      background: white;
+      border: none;
+    }
+    .clock {
+      white-space: nowrap;
+    }
+    .total {
+      color: #b9cbce;
+    }
+    nav {
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+      font-size: 14px;
+    }
+    #fill {
+      width: 90px;
+    }
+    #pct {
+      width: 4ch;
+      font-variant-numeric: tabular-nums;
+    }
+    #density {
+      width: 16px;
+      height: 16px;
+      margin: 0;
     }
     footer {
       font-size: 14px;
       color: #486166;
-      border-top: 1px solid #dae4e3;
-      padding: 15px 0;
+      justify-content: center;
+      padding-bottom: 12px;
     }
     #scores {
       position: absolute;
@@ -181,34 +295,22 @@
     #scores button:hover i {
       height: 3px;
     }
-    #scale {
-      width: min(360px, 100%);
+    .legend {
       display: grid;
-      gap: 6px;
+      gap: 4px;
+      width: clamp(180px, 27%, 290px);
+      color: #39545a;
+      font: 500 13px system-ui;
     }
     #bar {
-      height: 9px;
+      height: 7px;
       border-radius: 4px;
     }
     #ticks {
       display: flex;
       justify-content: space-between;
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
-    }
-    .legend {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      flex: 1;
-    }
-    @media (max-width: 720px) {
-      .legend {
-        flex-basis: 100%;
-        flex-direction: column;
-        gap: 6px;
-      }
+      font-size: 11px;
     }
     .embedded {
       background: white;
@@ -221,27 +323,14 @@
       padding: 0 0 14px;
     }
     .embedded header .keys,
-    .embedded a,
-    .embedded footer > span {
+    .embedded footer {
+      display: none;
+    }
+    .embedded header a {
       display: none;
     }
     .embedded #stage {
       height: clamp(315px, 52vw, 490px);
-    }
-    .embedded footer {
-      justify-content: center;
-    }
-    @media (max-width: 860px) {
-      footer,
-      .keys {
-        justify-content: center;
-      }
-      nav {
-        gap: 10px;
-      }
-      #time {
-        flex-basis: 100%;
-      }
     }
     #reset {
       background: white;
@@ -252,69 +341,95 @@
       font-size: 14px;
       color: #587273;
     }
-    @media (max-width: 720px) {
-      header,
-      nav,
-      footer {
-        gap: 10px;
+    @media (max-width: 815px) {
+      .legend {
+        order: 5;
+        width: min(100%, 400px);
+      }
+      nav {
+        gap: 12px 18px;
+        justify-content: center;
+      }
+      .player {
+        gap: 8px;
+        padding: 10px;
+      }
+      #fill {
+        width: 72px;
+      }
+      #reset,
+      #count {
+        padding: 7px;
+      }
+    }
+    @media (max-width: 670px) {
+      header {
         padding: 12px 0;
-      }
-      #stage {
-        height: 50vh;
-      }
-      label {
-        font-size: 14px;
+        gap: 6px;
       }
       header small {
         display: none;
       }
-      #time {
-        flex-basis: 100%;
-      }
-      input {
-        width: 76px;
+      #stage {
+        height: 50vh;
       }
       aside {
-        left: 6px;
         top: 6px;
+        left: 6px;
       }
-      a {
-        font-size: 14px;
+      a,
+      header select {
+        font-size: 13px;
       }
-    }
-    @media (max-width: 860px) {
-      nav {
+      .player {
         display: grid;
-        grid-template-columns: auto 1fr auto;
-        gap: 10px 8px;
+        grid-template-columns: auto auto 1fr auto;
+        gap: 4px 8px;
+        padding: 0 10px 10px;
       }
-      #time {
-        width: 100%;
-        min-width: 0;
-      }
-      #reset {
+      .track {
         grid-row: 1;
-        grid-column: 3;
+        grid-column: 1/-1;
+        margin: 0 4px;
       }
-      #time {
-        grid-row: 1;
-        grid-column: 2;
+      .clock {
+        justify-self: end;
+        font-size: 12px;
+      }
+      #run {
+        min-width: 86px;
+      }
+      nav {
+        padding: 14px 0;
+        gap: 12px 8px;
+        font-size: 13px;
       }
       nav label {
-        justify-content: center;
+        gap: 5px;
       }
-      nav label input[type="range"] {
-        width: 100%;
-        min-width: 0;
+      #fill {
+        width: 64px;
       }
-      nav label input[type="checkbox"] {
-        width: auto;
+      #reset {
+        font-size: 12px;
       }
-      #reset,
-      #run,
-      #count {
-        padding: 8px;
-        font-size: 14px;
+      .legend {
+        max-width: 100%;
+      }
+      footer {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 340px) {
+      .player {
+        gap: 4px;
+        padding: 0 5px 10px;
+        font-size: 12px;
+      }
+      .player button,
+      .player select {
+        gap: 4px;
+        padding: 4px;
       }
     }
   </style>
@@ -328,43 +443,89 @@
       <div id="scores"></div>
       <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
     </div>
-    <nav>
-      <button id="run" disabled>Simulate</button
-      ><input
-        type="range"
-        id="time"
-        min="0"
-        max="200"
-        value="200"
-        aria-label="Trajectory frame"
-      />
-      <label
-        >Trials<select id="count">
+    <div class="player" role="group" aria-label="Simulation playback">
+      <button id="run" disabled data-mode="play">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="play" d="M6 3l15 9-15 9z" />
+          <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+          <path
+            class="replay"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"
+          /></svg
+        ><span id="action">Play</span>
+      </button>
+      <button
+        id="start"
+        disabled
+        aria-label="Back to start"
+        title="Back to start"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4h3v16H4zm16 0L8 12l12 8z" />
+        </svg>
+      </button>
+      <div class="track">
+        <input
+          type="range"
+          id="time"
+          min="0"
+          max="200"
+          value="200"
+          aria-label="Simulation time"
+          disabled
+        />
+      </div>
+      <span class="clock"
+        ><output id="elapsed">2.40</output
+        ><span class="total"> / 2.40 s</span></span
+      >
+      <select id="speed" aria-label="Playback speed" title="Playback speed">
+        <option value=".25">0.25×</option>
+        <option value=".5" selected>0.5×</option>
+        <option value="1">1×</option>
+        <option value="2">2×</option>
+      </select>
+    </div>
+    <nav aria-label="View controls">
+      <label title="Independent placements of the same object"
+        >Objects<select id="count">
           <option>1</option>
           <option>4</option>
           <option selected>8</option>
         </select></label
       >
       <label
-        >Fill<input id="fill" type="range" min="0" max="100" value="35"
-      /></label>
+        >Opacity<input
+          id="fill"
+          type="range"
+          min="0"
+          max="100"
+          value="35"
+        /><output id="pct" for="fill">35%</output></label
+      >
       <label>Map<input type="checkbox" id="density" checked /></label>
+      <div
+        class="legend"
+        title="Release density relative to the highest clear placement"
+      >
+        Relative density
+        <div id="bar"></div>
+        <div id="ticks">
+          <span>0</span><span>0.25</span><span>0.50</span><span>0.75</span
+          ><span>1</span>
+        </div>
+      </div>
       <button id="reset">Reset view</button>
     </nav>
     <footer>
-      <div class="legend">
-        Relative density
-        <div id="scale">
-          <div id="bar"></div>
-          <div id="ticks">
-            <span>0</span><span>0.25</span><span>0.50</span><span>0.75</span
-            ><span>1</span>
-          </div>
-        </div>
-      </div>
       <span>Drag to orbit · Scroll to zoom</span
       ><a href="../">Project page ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </html>
