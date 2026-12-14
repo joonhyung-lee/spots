@@ -31,6 +31,23 @@ def inside(point, region):
     return (np.linalg.norm(delta) if region["round"] else delta.max()) <= 1
 
 
+def check_tray(model, index):
+    # Body names in the exported MJCF retain the source body IDs.
+    tray = {0: "b23", 1: "b23", 2: "b23", 9: "b25", 11: "b29"}.get(index)
+    if not tray:
+        return
+    table = model.body("b20").geomadr[0]
+    base = model.body(tray).geomadr[0]
+    d = mj.MjData(model)
+    mj.mj_forward(model, d)
+    surface = d.geom_xpos[table, 2] + model.geom_size[table, 2]
+    for tolerance in (0, 0.0005):
+        if tolerance:
+            mj.mj_step(model, d, nstep=1200)
+        bottom = d.geom_xpos[base, 2] - abs(d.geom_xmat[base, 6:]) @ model.geom_size[base]
+        assert -tolerance <= bottom - surface < 0.0005, (index, bottom, surface)
+
+
 def verify(folder):
     check_hand(folder)
     grasped = focused = 0
@@ -43,6 +60,7 @@ def verify(folder):
         )
         assert np.isfinite(traces).all()
         model = mj.MjModel.from_xml_path(str(folder / f"{i}.xml"))
+        check_tray(model, i)
         for j, (track, target) in enumerate(zip(traces, spec["poses"], strict=True)):
             label = (spec["name"], j)
             # A single touch or an arm moving above an object is insufficient.

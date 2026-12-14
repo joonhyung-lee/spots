@@ -65,16 +65,23 @@ def export(folder, index, name):
     m, d, xyz, span = load_scene(name)
     sim = Placement(name, m, d)
     layers, order, evaluate = density(xyz, span, "Revised")
-    # The 2 mm tray can tunnel into the table during the initial drop.
-    # Start it tangent to the work surface and keep its free joint.
-    if name in ("Category trays", "Can and trays"):
+    # The thin tray can tunnel through the table during scene settling.
+    # Use the rotated box extent and seat the mug on the corrected tray.
+    rack = name in ("White rack", "Black rack", "Small rack")
+    if rack or name in ("Category trays", "Can and trays"):
         g = m.geom("tray_base").id
         mj.mj_forward(m, sim.base)
-        bottom = sim.base.geom_xpos[g, 2] - m.geom_size[g, 1]
-        if bottom < 0.74:
-            q = m.jnt_qposadr[m.body("tray").jntadr[0]]
-            sim.base.qpos[q + 2] += 0.74001 - bottom
-            mj.mj_forward(m, sim.base)
+        extent = abs(sim.base.geom_xmat[g, 6:]) @ m.geom_size[g]
+        bottom = sim.base.geom_xpos[g, 2] - extent
+        tray = m.jnt_qposadr[m.body("tray").jntadr[0]]
+        sim.base.qpos[tray + 2] += max(0, 0.74001 - bottom)
+        if rack or name == "Category trays":
+            mug = m.jnt_qposadr[m.body("mug_cup").jntadr[0]]
+            if rack:
+                # Keep the tray clear of the upright plate and its two rails.
+                sim.base.qpos[[tray + 1, mug + 1]] -= 0.06
+            sim.base.qpos[mug + 2] += 2 * extent + 0.0002
+        mj.mj_forward(m, sim.base)
     metadata = {}
     if name in SITES:
         sim.lift = {"Books by genre": 0.018, "Fruit": 0.04}.get(name, sim.lift)

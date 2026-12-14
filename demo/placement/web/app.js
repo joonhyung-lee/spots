@@ -54,7 +54,7 @@ previews.forEach((button, i) => {
 });
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
-  () => new Worker("./physics.js?v=10", { type: "module" }),
+  () => new Worker("./physics.js?v=11", { type: "module" }),
 );
 let world,
   config,
@@ -74,6 +74,43 @@ function end() {
   return releaseFrame() + 200;
 }
 const loadTexture = new T.TextureLoader();
+// Render only the tracked trial into the inset, reusing the main depth buffer.
+function renderEye() {
+  const panel = $("ego"),
+    i = Math.max(0, selected);
+  const x = panel.offsetLeft,
+    y = $("stage").clientHeight - panel.offsetTop - panel.offsetHeight;
+  const w = panel.offsetWidth,
+    h = panel.offsetHeight;
+  const mesh = targets[i],
+    arm = arms[i];
+  const others = [
+    ...maps,
+    ...targets,
+    ...arms.map((a) => a.root),
+    mesh.children[0],
+  ].filter((o) => o.visible && o !== mesh && o !== arm.root);
+  const materials = [arm.material, arm.hand, mesh.material];
+  const saved = materials.map((m) => m.opacity);
+  others.forEach((o) => (o.visible = false));
+  materials.forEach((m) => {
+    m.opacity = 1;
+    m.depthWrite = true;
+  });
+  renderer.setScissor(x, y, w, h);
+  renderer.setViewport(x, y, w, h);
+  renderer.setScissorTest(true);
+  renderer.shadowMap.autoUpdate = false;
+  renderer.render(scene, arm.eye);
+  renderer.shadowMap.autoUpdate = true;
+  renderer.setScissorTest(false);
+  renderer.setViewport(0, 0, $("stage").clientWidth, $("stage").clientHeight);
+  others.forEach((o) => (o.visible = true));
+  materials.forEach((m, j) => {
+    m.opacity = saved[j];
+    m.depthWrite = false;
+  });
+}
 function render() {
   for (const mesh of targets) {
     if (!mesh.visible) continue;
@@ -95,6 +132,7 @@ function render() {
     buffer.needsUpdate = true;
   }
   renderer.render(scene, camera);
+  if (!$("ego").hidden) renderEye();
   positionLabels();
 }
 controls.addEventListener("change", render);
@@ -214,13 +252,22 @@ function positionLabels() {
       dir < 0 ? w / 2 - 30 : w - 32,
     );
     group.sort((a, b) => a.y - b.y);
-    const gap = Math.min(41, (h - 80) / Math.max(1, group.length - 1));
-    let last = 52 - gap;
+    const topLimit =
+      dir === 1 && !$("ego").hidden && left + 30 > $("ego").offsetLeft
+        ? $("ego").offsetHeight + 34
+        : 52;
+    const bottomLimit =
+      h - (dir === 1 && left + 30 > $("pose").offsetLeft ? 86 : 24);
+    const gap = Math.min(
+      41,
+      (bottomLimit - topLimit) / Math.max(1, group.length - 1),
+    );
+    let last = topLimit - gap;
     group.forEach(({ button, x, y }, i) => {
       const top = T.MathUtils.clamp(
         y + (i - (group.length - 1) / 2) * gap * 0.55,
         last + gap,
-        h - 20 - gap * (group.length - 1 - i),
+        bottomLimit - gap * (group.length - 1 - i),
       );
       last = top;
       button.style.left = left + "px";
@@ -337,6 +384,16 @@ function draw(k) {
     detail = " · " + contacts + "/" + paths.length + " gripping";
   $("phase").textContent = enabled ? phase + detail : "";
   $("warning").hidden = !blocked;
+  const tracked = Math.max(0, selected);
+  $("ego").hidden = !enabled;
+  $("pose").hidden = false;
+  $("objectId").textContent = "Object " + (tracked + 1);
+  const { w, x, y, z } = targets[tracked].quaternion;
+  $("pose")
+    .querySelectorAll(":scope > div > span")
+    .forEach((field, j) => {
+      field.textContent = [w, x, y, z][j].toFixed(3).replace("-0.000", "0.000");
+    });
   render();
 }
 function setAction(mode, caption) {
@@ -402,11 +459,11 @@ async function load() {
     (tile.offsetWidth - gallery.clientWidth) / 2;
   const url = "./data/" + index;
   const [res, glb, plan, loaded, buffer] = await Promise.all([
-    fetch(url + ".json?v=10"),
-    new GLTFLoader().loadAsync(url + ".glb?v=10"),
-    fetch(url + "-arm.json?v=10").then((r) => r.json()),
+    fetch(url + ".json?v=11"),
+    new GLTFLoader().loadAsync(url + ".glb?v=11"),
+    fetch(url + "-arm.json?v=11").then((r) => r.json()),
     fleet,
-    fetch(url + "-motion.bin?v=10").then((r) => r.arrayBuffer()),
+    fetch(url + "-motion.bin?v=11").then((r) => r.arrayBuffer()),
   ]);
   config = await res.json();
   arms = loaded;
@@ -423,6 +480,17 @@ async function load() {
       o.material.metalness = 0;
     }
   });
+  // MJCF robot pedestal, work surface and side table.
+  for (const [name, color] of [
+    ["b19", 0x353e49],
+    ["b20", 0xe5e8eb],
+    ["b21", 0x788da3],
+  ]) {
+    world.getObjectByName(name).material = new T.MeshStandardMaterial({
+      color,
+      flatShading: true, roughness: 0.84,
+    });
+  }
   motion.rails = plan.rails.map(({ pos, size }) => {
     const rail = new T.Mesh(
       new T.BoxGeometry(...size.map((s) => 2 * s)),
@@ -464,7 +532,7 @@ async function load() {
   });
   maps = await Promise.all(
     config.maps.map(async ([pos, size], j) => {
-      const texture = await loadTexture.loadAsync(url + "-" + j + ".png?v=10");
+      const texture = await loadTexture.loadAsync(url + "-" + j + ".png?v=11");
       texture.colorSpace = T.SRGBColorSpace;
       texture.flipY = false;
       const plane = new T.Mesh(
@@ -492,7 +560,10 @@ async function simulate(change) {
   $("warning").hidden = true;
   $("state").textContent = change ? "Loading scene…" : "Simulating…";
   try {
-    if (change) await load();
+    if (change) {
+      $("ego").hidden = $("pose").hidden = true;
+      await load();
+    }
     const count = Math.min(config.poses.length, +$("count").value);
     const ids = Array.from({ length: count }, (_, i) =>
       Math.round((i * (config.poses.length - 1)) / Math.max(1, count - 1)),

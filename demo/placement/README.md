@@ -9,6 +9,11 @@ to follow the fingers. The two readings in newtons are the summed normal
 forces between the object and each pad. The group count includes grasps with
 both readings above 0.1 N at the displayed instant.
 
+**Ego view** follows the wrist camera of the highest-density proposal until
+you select another score. The quaternion shows the same object's orientation
+in world coordinates (w, x, y, z). The inset clips the first 6 cm to keep the
+camera housing out of view.
+
 With **UR5e** enabled, the browser replays 7.2 seconds of MuJoCo dynamics
 recorded by `arm.py`. The exporter runs 3,600 calls to `mj_step` at 2 ms per
 proposal. Inverse kinematics supplies actuator references. After initialization,
@@ -27,10 +32,10 @@ physical hardware. A † marks an arm contact with a scene prop deeper than
 Turn **UR5e** off for the independent 2.4-second free drops computed in
 MuJoCo WebAssembly workers. The gallery GIFs show this mode.
 
-**Map** shows relative release density. **Opacity** adjusts the object fill.
+**Heatmap** shows relative release density. **Opacity** adjusts the object fill.
 The scores use the original KDE evaluated at the proposed releases, normalized
 to the maximum displayed set of eight. They do not measure grasp success.
-For Books by genre, Category shelf, Category trays, Fruit and Can and trays,
+For Books by Genre, Books and Glass, Category Shelf, Category Trays, Fruit and Can and Trays,
 `receptacles.py` specifies example sites relative to the settled shelves, trays
 and bowls. The same footprints clip the heatmaps. The export checks for an
 initially clear release. The verifier checks final object origins against the

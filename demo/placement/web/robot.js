@@ -38,7 +38,12 @@ export async function robots(scene) {
       part.material = part.userData.gripper ? hand : material;
       part.renderOrder = -1;
     });
-    return { root, material, hand, joints };
+    // camera_center and egocentric in ur5e_rg2_d435i.xml (MuJoCo -Z optical axis).
+    const eye = new T.PerspectiveCamera(80, 1.5, 0.06, 6);
+    eye.position.set(0, -0.09, 0.01);
+    eye.rotation.x = Math.PI;
+    root.getObjectByName("link11").add(eye);
+    return { root, material, hand, joints, eye };
   });
 }
 
