@@ -55,9 +55,14 @@ def capture(page, index):
         (480, "Retract"),
     ]:
         page.locator("#time").fill(str(frame))
-        assert page.locator("#phase").inner_text() == f"UR5e · {phase}"
+        assert page.locator("#phase").inner_text().startswith(phase)
     page.locator("#scores button").first.click()
     assert page.locator("#scores button:visible").count() == 1
+    page.locator("#time").fill("240")
+    assert " N" in page.locator("#phase").inner_text()
+    page.click("#grip")
+    assert page.locator("#grip").inner_text() == "Full view"
+    page.click("#grip")
     page.locator("#scores button").first.click()
     page.uncheck("#arm")
     assert page.locator("#time").input_value() == "200"

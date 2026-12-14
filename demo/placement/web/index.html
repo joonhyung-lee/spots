@@ -91,6 +91,19 @@
       top: 10px;
       left: 10px;
     }
+    #grip {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      font-size: 12px;
+      padding: 5px 8px;
+      background: #fff;
+      color: #33454c;
+      z-index: 2;
+    }
+    #phase {
+      pointer-events: auto;
+    }
     #phase:empty {
       display: none;
     }
@@ -564,62 +577,64 @@
       <div id="gallery" class="guide" aria-label="Scene previews">
         <h3>Dish rack</h3>
         <button disabled aria-label="White rack">
-          <img src="./gallery/0.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/0.gif?v=9" loading="lazy" alt="" /><span
             >White rack</span
           >
         </button>
         <button disabled aria-label="Black rack">
-          <img src="./gallery/1.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/1.gif?v=9" loading="lazy" alt="" /><span
             >Black rack</span
           >
         </button>
         <button disabled aria-label="Small rack">
-          <img src="./gallery/2.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/2.gif?v=9" loading="lazy" alt="" /><span
             >Small rack</span
           >
         </button>
         <h3>Bookshelf</h3>
         <button disabled aria-label="Bookshelf">
-          <img src="./gallery/3.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/3.gif?v=9" loading="lazy" alt="" /><span
             >Bookshelf</span
           >
         </button>
         <button disabled aria-label="Dense bookshelf">
-          <img src="./gallery/4.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/4.gif?v=9" loading="lazy" alt="" /><span
             >Dense bookshelf</span
           >
         </button>
         <button disabled aria-label="Small bookshelf">
-          <img src="./gallery/5.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/5.gif?v=9" loading="lazy" alt="" /><span
             >Small bookshelf</span
           >
         </button>
         <button disabled aria-label="Books by genre">
-          <img src="./gallery/6.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/6.gif?v=9" loading="lazy" alt="" /><span
             >Books by genre</span
           >
         </button>
         <button disabled aria-label="Books and glass">
-          <img src="./gallery/7.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/7.gif?v=9" loading="lazy" alt="" /><span
             >Books and glass</span
           >
         </button>
         <button disabled aria-label="Category shelf">
-          <img src="./gallery/8.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/8.gif?v=9" loading="lazy" alt="" /><span
             >Category shelf</span
           >
         </button>
         <h3>Category</h3>
         <button disabled aria-label="Category trays">
-          <img src="./gallery/9.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/9.gif?v=9" loading="lazy" alt="" /><span
             >Category trays</span
           >
         </button>
         <button disabled aria-label="Fruit">
-          <img src="./gallery/10.gif" loading="lazy" alt="" /><span>Fruit</span>
+          <img src="./gallery/10.gif?v=9" loading="lazy" alt="" /><span
+            >Fruit</span
+          >
         </button>
         <button disabled aria-label="Can and trays">
-          <img src="./gallery/11.gif" loading="lazy" alt="" /><span
+          <img src="./gallery/11.gif?v=9" loading="lazy" alt="" /><span
             >Can and trays</span
           >
         </button>
@@ -630,8 +645,12 @@
 
       <div id="stage">
         <div id="scores"></div>
-        <span id="phase"></span>
-        <span id="warning" hidden>† Path intersects the scene</span>
+        <span
+          id="phase"
+          title="Both pads above 0.1 N · isolate a proposal for individual pad forces"
+        ></span>
+        <button id="grip" hidden>Grip view</button>
+        <span id="warning" hidden>† Arm contacted the scene</span>
         <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
       </div>
       <div class="player" role="group" aria-label="Simulation playback">
@@ -699,7 +718,7 @@
             value="35"
           /><output id="pct" for="fill">35%</output></label
         >
-        <label title="Kinematic pick and place · MuJoCo release"
+        <label title="MuJoCo dynamics replay · Click a score for pad forces"
           >UR5e<input type="checkbox" id="arm" checked disabled
         /></label>
         <label>Map<input type="checkbox" id="density" checked /></label>
@@ -722,5 +741,5 @@
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </html>

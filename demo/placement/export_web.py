@@ -13,6 +13,7 @@ from PIL import Image
 from scipy.spatial import ConvexHull
 
 from .parallel import releases
+from .receptacles import SITES, focus
 from .simulation import DROPS, Placement
 from .viewer import density, load_scene, project
 
@@ -64,7 +65,24 @@ def export(folder, index, name):
     m, d, xyz, span = load_scene(name)
     sim = Placement(name, m, d)
     layers, order, evaluate = density(xyz, span, "Revised")
-    pts, values = releases(sim, xyz, order, 8, evaluate)
+    # The 2 mm tray can tunnel into the table during the initial drop.
+    # Start it tangent to the work surface and keep its free joint.
+    if name in ("Category trays", "Can and trays"):
+        g = m.geom("tray_base").id
+        mj.mj_forward(m, sim.base)
+        bottom = sim.base.geom_xpos[g, 2] - m.geom_size[g, 1]
+        if bottom < 0.74:
+            q = m.jnt_qposadr[m.body("tray").jntadr[0]]
+            sim.base.qpos[q + 2] += 0.74001 - bottom
+            mj.mj_forward(m, sim.base)
+    metadata = {}
+    if name in SITES:
+        sim.lift = {"Books by genre": 0.018, "Fruit": 0.04}.get(name, sim.lift)
+        pts, values, planes, metadata = focus(name, m, sim.base, evaluate, layers)
+        assert all(sim.clear(p) for p in pts), name
+    else:
+        pts, values = releases(sim, xyz, order, 8, evaluate)
+        planes = project(name, layers)
     root = ET.Element("mujoco")
     ET.SubElement(
         root, "option", timestep=str(m.opt.timestep), gravity=numbers(m.opt.gravity)
@@ -162,10 +180,11 @@ def export(folder, index, name):
     (folder / f"{index}.xml").write_text(xml)
     scene.export(str(folder / f"{index}.glb"))
     maps = []
-    for j, (center, size, rgba, _) in enumerate(project(name, layers)):
+    for j, (center, size, rgba, _) in enumerate(planes):
         Image.fromarray(rgba).save(folder / f"{index}-{j}.png")
         maps.append([list(center), size.tolist()])
     result = {
+        **metadata,
         "outline": outline,
         "name": name,
         "poses": pts.tolist(),

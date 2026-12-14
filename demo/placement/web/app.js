@@ -1,4 +1,4 @@
-import { robots, move } from "./robot.js";
+import { robots, move, stride, frames } from "./robot.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -54,7 +54,7 @@ previews.forEach((button, i) => {
 });
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
-  () => new Worker("./physics.js", { type: "module" }),
+  () => new Worker("./physics.js?v=9", { type: "module" }),
 );
 let world,
   config,
@@ -64,6 +64,7 @@ let world,
   maps = [],
   animation;
 const fleet = robots(scene);
+let closeup = false;
 let arms = [],
   motion;
 function releaseFrame() {
@@ -106,6 +107,8 @@ new ResizeObserver(() => {
   render();
 }).observe($("stage"));
 function focus() {
+  closeup = false;
+  $("grip").textContent = "Grip view";
   if (!config) return;
   const mid = config.lo.map((x, i) => (x + config.hi[i]) / 2);
   let offset;
@@ -122,6 +125,15 @@ function focus() {
   } else {
     mid[2] = 0.82;
     offset = [0.55, -0.81, 1.4];
+  }
+  if (config.regions) {
+    if (index === 6 || index === 8) {
+      mid.splice(0, 3, index === 6 ? 0.8 : 0.9, 0, index === 6 ? 1.1 : 1.01);
+      offset = index === 6 ? [-1.22, -0.37, 0.39] : [-1.05, -0.27, 0.37];
+    } else {
+      mid.splice(0, 3, 0.9, 0, 0.81);
+      offset = [0.43, -0.46, 1.05];
+    }
   }
   if ($("arm").checked) {
     const shelf = index >= 3 && index <= 8;
@@ -217,10 +229,13 @@ function showScores(ids) {
   const buttons = ids.map((id, i) => {
     const score = config.scores[id];
     const ink = densityColor(score);
-    arms[i].track = motion.tracks[id];
+    arms[i].track = motion.samples.subarray(
+      id * frames * stride,
+      (id + 1) * frames * stride,
+    );
     arms[i].root.position.set(...motion.base);
     arms[i].material.color.set(ink).lerp(new T.Color(0xffffff), 0.4);
-    arms[i].blocked = motion.blocked[id];
+    arms[i].blocked = motion.trials[id].blocked;
     targets[i].userData.score = score;
     const rim = targets[i].children[0];
     rim.material.color.set(ink);
@@ -239,11 +254,13 @@ function showScores(ids) {
       (i + 1) +
       " · Relative density " +
       Number(score.toPrecision(5));
-    if (arms[i].blocked) button.title += " · UR5e path intersects the scene";
+    if (config.receptacles) button.title += " · " + config.receptacles[id];
+    if (arms[i].blocked) button.title += " · Arm contacted the scene";
     button.setAttribute("aria-label", "Isolate " + button.title);
     button.setAttribute("aria-pressed", "false");
     button.onclick = () => {
       selected = selected === i ? -1 : i;
+      if (closeup) focus();
       buttons.forEach((b, j) =>
         b.setAttribute("aria-pressed", String(selected === j)),
       );
@@ -271,7 +288,12 @@ function draw(k) {
   $("elapsed").value = seconds;
   $("time").setAttribute("aria-valuetext", seconds + " seconds");
   const phase = phases.find(([until]) => k < until)[1];
-  $("phase").textContent = $("arm").checked ? "UR5e · " + phase : "";
+  const single = selected !== -1 || paths.length === 1;
+  const enabled = $("arm").checked;
+  $("grip").hidden = !enabled || !single;
+  for (const rail of motion.rails) rail.visible = enabled;
+  let contacts = 0,
+    detail = "";
   let blocked = false;
   targets.forEach((mesh, i) => {
     mesh.visible = i < paths.length && (selected === -1 || selected === i);
@@ -283,16 +305,30 @@ function draw(k) {
       arm.root.visible && arm.blocked,
     );
     blocked ||= arm.root.visible && arm.blocked;
-    const [x, y, z, w, a, b, c] = paths[i][Math.max(0, k - releaseFrame())];
-    mesh.position.set(x, y, z);
-    mesh.quaternion.set(a, b, c, w);
     if (arm.root.visible) {
       arm.material.opacity =
         (selected === -1 && paths.length > 1 ? 0.23 : 0.58) *
         (0.65 + mesh.userData.score * 0.35);
-      move(arm, arm.track, k, mesh);
+      const [l, r] = move(arm, k, mesh, single);
+      if (Math.min(l, r) > 0.1) contacts++;
+      if (single) detail = " · " + l.toFixed(1) + " / " + r.toFixed(1) + " N";
+      if (closeup) {
+        const centre = arm.joints[8].link
+          .getWorldPosition(new T.Vector3())
+          .lerp(arm.joints[11].link.getWorldPosition(new T.Vector3()), 0.5);
+        camera.position.add(centre.clone().sub(controls.target));
+        controls.target.copy(centre);
+        controls.update();
+      }
+    } else {
+      const [x, y, z, w, a, b, c] = paths[i][k];
+      mesh.position.set(x, y, z);
+      mesh.quaternion.set(a, b, c, w);
     }
   });
+  if (!single && k >= 64 && k < 432)
+    detail = " · " + contacts + "/" + paths.length + " gripping";
+  $("phase").textContent = enabled ? phase + detail : "";
   $("warning").hidden = !blocked;
   render();
 }
@@ -358,15 +394,19 @@ async function load() {
     gallery.offsetLeft +
     (tile.offsetWidth - gallery.clientWidth) / 2;
   const url = "./data/" + index;
-  const [res, glb, plan, loaded] = await Promise.all([
-    fetch(url + ".json"),
-    new GLTFLoader().loadAsync(url + ".glb"),
-    fetch(url + "-arm.json").then((r) => r.json()),
+  const [res, glb, plan, loaded, buffer] = await Promise.all([
+    fetch(url + ".json?v=9"),
+    new GLTFLoader().loadAsync(url + ".glb?v=9"),
+    fetch(url + "-arm.json?v=9").then((r) => r.json()),
     fleet,
+    fetch(url + "-motion.bin?v=9").then((r) => r.arrayBuffer()),
   ]);
   config = await res.json();
   arms = loaded;
   motion = plan;
+  motion.samples = new Float32Array(buffer);
+  if (motion.samples.length !== config.poses.length * frames * stride)
+    throw Error("Incomplete dynamics replay");
   dispose();
   world = glb.scene;
   scene.add(world);
@@ -375,6 +415,19 @@ async function load() {
       o.castShadow = o.receiveShadow = true;
       o.material.metalness = 0;
     }
+  });
+  motion.rails = plan.rails.map(({ pos, size }) => {
+    const rail = new T.Mesh(
+      new T.BoxGeometry(...size.map((s) => 2 * s)),
+      new T.MeshStandardMaterial({
+        color: 0x899399,
+        transparent: true,
+        opacity: 0.45,
+      }),
+    );
+    rail.position.set(...pos);
+    world.add(rail);
+    return rail;
   });
   const original = world.getObjectByName("target");
   original.removeFromParent();
@@ -404,7 +457,7 @@ async function load() {
   });
   maps = await Promise.all(
     config.maps.map(async ([pos, size], j) => {
-      const texture = await loadTexture.loadAsync(url + "-" + j + ".png");
+      const texture = await loadTexture.loadAsync(url + "-" + j + ".png?v=9");
       texture.colorSpace = T.SRGBColorSpace;
       texture.flipY = false;
       const plane = new T.Mesh(
@@ -467,15 +520,33 @@ async function simulate(change) {
     busy(false);
   }
 }
+$("grip").onclick = () => {
+  if (closeup) focus();
+  else {
+    closeup = true;
+    $("grip").textContent = "Full view";
+    const offset =
+      index === 0
+        ? [0.12, -0.47, 0.16]
+        : index >= 3 && index <= 8
+          ? [-0.21, -0.42, 0.22]
+          : [0.41, -0.15, 0.2];
+    camera.position.copy(controls.target).add(new T.Vector3(...offset));
+  }
+  draw(+$("time").value);
+};
 $("arm").onchange = () => {
+  focus();
   pause();
   $("time").max = end();
   $("total").textContent = " / " + (end() * 0.012).toFixed(2) + " s";
   draw(end());
   setAction("play", "Play");
-  focus();
 };
-$("count").onchange = () => simulate(false);
+$("count").onchange = () => {
+  if (closeup) focus();
+  simulate(false);
+};
 $("run").onclick = play;
 $("start").onclick = () => {
   draw(0);

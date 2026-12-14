@@ -1,4 +1,4 @@
-"""Bake a kinematic UR5e/RG2 pick and carry into each browser release."""
+"""Simulate controlled UR5e/RG2 grasps and export measured MuJoCo trajectories."""
 
 import itertools
 import json
@@ -52,11 +52,11 @@ def setup(i):
         u = unit([0, 0.42, -1] if i == 0 else [0.62, 0, -1])
         jaw = X if i == 0 else Y
         return (
-            ([0.30, 0.13, 0.79] if i == 1 else [0.46, 0.13, 0.74]),
+            ([0.30, 0.13, 0.79] if i != 0 else [0.46, 0.13, 0.74]),
             [0.78, -0.15, 0.88],
             u,
             jaw,
-            0.016 * jaw - 0.121 * u,
+            0.017 * jaw - (0.106 if i == 0 else 0.12) * u,
             0.19,
         )
     if i < 9:
@@ -69,11 +69,11 @@ def setup(i):
             0.49,
         )
     return (
-        [[0.245, 0.055, 0.79], [0.345, -0.185, 0.79], [0.21, 0.17, 0.79]][i - 9],
+        [[0.245, 0.055, 0.79], [0.32, 0, 0.79], [0.21, 0.17, 0.79]][i - 9],
         [0.69, -0.23 if i == 11 else -0.05, 0.74],
-        unit([0.78, 0, -1]),
+        -Z if i == 10 else unit([0.78, 0, -1]),
         -Y,
-        [0, 0, [0.02, 0.042, 0.083][i - 9]],
+        [0, 0, [0.02, 0.04, 0.083][i - 9]],
         [0.5, 0.73, 0.67][i - 9],
     )
 
@@ -164,7 +164,7 @@ def path(i, target):
 def robot(m, folder):
     """Keep the MJCF joint hierarchy and simplify only the visual meshes."""
     scene = trimesh.Scene()
-    for i in range(1, m.nbody):
+    for i in range(1, 19):
         if i in (8, 12):
             continue
         joint = m.body_jntadr[i]
@@ -182,7 +182,7 @@ def robot(m, folder):
         )
         for g in np.flatnonzero((m.geom_bodyid == i) & (m.geom_group != 3)):
             mesh = merge_geoms(m, [int(g)])
-            if len(mesh.faces) > 1200:
+            if i < 11 and len(mesh.faces) > 1200:
                 mesh = mesh.simplify_quadric_decimation(face_count=1200)
             mat = m.geom_matid[g]
             rgb = m.mat_rgba[mat, :3] if mat >= 0 else m.geom_rgba[g, :3]
@@ -198,71 +198,164 @@ def collision_world(xml, base):
     root = ET.parse(MODEL).getroot()
     root.find("compiler").set("assetdir", str(MODEL.parent / "mesh"))
     root.find("worldbody/body").set("pos", " ".join(map(str, base)))
+    # Match the flat rubber pads instead of colliding the convex hull of the
+    # whole fingertip. The original STL remains intact for rendering.
+    for side in [1, 2]:
+        tip = root.find(f".//body[@name='rg2_gripper_finger{side}_finger_tip_link']")
+        contact = tip.find("geom")
+        contact.set("contype", "0")
+        contact.set("conaffinity", "0")
+        ET.SubElement(
+            tip,
+            "geom",
+            name=f"pad{side}",
+            type="box",
+            pos=f"{-0.0105 if side == 1 else 0.0105} .0058 .022",
+            size=".001 .010 .013",
+            rgba=".08 .09 .1 1",
+        )
     env = ET.parse(xml).getroot()
+    # Two passive rails support the upright plate before grasp.
+    if int(xml.stem) < 3:
+        i = int(xml.stem)
+        for side in [-1, 1]:
+            pos = (
+                np.array([0.78, -0.15, 0.74])
+                + (X if i == 0 else Y) * (0.014 + 0.020 * side)
+                + 0.084 * Z
+            )
+            ET.SubElement(
+                root.find("worldbody"),
+                "geom",
+                name=f"rail{side}",
+                type="box",
+                size=".005 .07 .084" if i == 0 else ".07 .005 .084",
+                pos=" ".join(map(str, pos)),
+            )
     root.find("asset").extend(env.find("asset"))
     root.find("worldbody").extend(env.find("worldbody"))
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
 
 
-def validate(m, d, first_object, q, objects, u, jaw, offset):
-    """Check interpolated playback frames. Mark blocked paths without changing scores."""
+COUPLING = np.array([-1.1, -1, -1, 1.1, 1, 1])
+
+
+def model(i, folder):
+    m = collision_world(folder / f"{i}.xml", setup(i)[0])
+    m.opt.integrator = mj.mjtIntegrator.mjINT_IMPLICITFAST
+    m.opt.cone = mj.mjtCone.mjCONE_ELLIPTIC
+    m.opt.impratio = 50
+    m.opt.iterations = 40
+    m.eq_solref[:] = [0.004, 1]
+    m.eq_solimp[:, :3] = [0.99, 0.999, 0.001]
+    # Parallel fingertips follow the inner knuckles, not the longer outer links.
+    m.eq_data[[1, 3], 1] = 1.1
+    m.dof_damping[6:12] = 0.1
+    m.dof_armature[6:12] = 0.002
+    m.actuator_biasprm[6, 2] = -1
+    pads = [m.geom("pad1").id, m.geom("pad2").id]
+    m.geom_condim[pads] = 6
+    m.geom_friction[pads] = [2, 0.03, 0.009]
+    m.geom_priority[pads] = 5
+    m.geom_solref[pads] = [0.004, 1]
+    m.geom_solimp[pads, :3] = [0.98, 0.999, 0.001]
+    return m
+
+
+def rollout(i, m, target):
+    d = mj.MjData(m)
+    q, obj = path(i, target)
+    # The only state assignment is the starting configuration. After this the
+    # object is free, with no weld, external wrench, pose reset or scripted fall.
+    d.qpos[:6] = q[0, :6]
+    d.qpos[6:12] = COUPLING * q[0, 6]
+    d.qpos[12:15] = obj[0]
+    mj.mj_forward(m, d)
+    assert m.opt.timestep == 0.002 and m.jnt_qposadr[12] == 12
+    r = np.arange(3600) / 12
+    ref = np.stack([np.interp(r, np.arange(len(q)), p) for p in q.T[:6]], axis=1)
+    vel = np.gradient(ref, 0.002, axis=0)
+    gains = m.actuator_gainprm[:6, 0]
+    feed = ref + vel * m.dof_damping[:6] / gains
+    damping = np.array([25, 25, 25, 6, 6, 6])
+    closed = max(0, q[50, 6] - (0.25 if i < 8 else 0.165 if i == 10 else 0.10))
+    opened = min(1.0, q[50, 6] + 0.35)
+    grip = np.interp(r, [0, 32, 46, 200, 210], [0.89, 0.89, closed, closed, opened])
+    # Six arm joints, six finger joints, target xyz + wxyz, pad forces (N).
+    frames = np.zeros((601, 21), dtype="<f4")
+    frames[0, :19] = d.qpos[:19]
+    pads = [m.geom("pad1").id, m.geom("pad2").id]
+    force = np.zeros(6)
     blocked = False
-    fingers = np.array([-1.1, -1, -1, 1.1, 1, 1])
-    for frame in range(521):
-        k, f = divmod(frame, 2)
-        row = q[k] if not f else q[k] + (q[k + 1] - q[k]) * f / 2
-        obj = (
-            objects[k] if not f else objects[k] + (objects[k + 1] - objects[k]) * f / 2
+    for n in range(3600):
+        d.ctrl[:6] = (
+            feed[n] + (d.qfrc_bias[:6] + damping * (vel[n] - d.qvel[:6])) / gains
         )
-        d.qpos[:6] = row[:6]
-        d.qpos[6:12] = row[6] * fingers
-        assert np.all(
-            (d.qpos[:12] >= m.jnt_range[:12, 0]) & (d.qpos[:12] <= m.jnt_range[:12, 1])
-        )
-        # After handoff the browser independently simulates the falling object.
-        d.qpos[12:15] = obj if frame <= 400 else [-5, -5, 5]
-        mj.mj_fwdPosition(m, d)
-        for contact in d.contact:
-            a, b = sorted(m.geom_bodyid[contact.geom])
-            assert b >= first_object, (frame, a, b)
-            if a <= first_object < b and contact.dist < -0.001:
+        d.ctrl[6] = grip[n]
+        mj.mj_step(m, d)
+        if (n + 1) % 6:
+            continue
+        frame = frames[(n + 1) // 6]
+        frame[:19] = d.qpos[:19]
+        for k, c in enumerate(d.contact):
+            a, b = m.geom_bodyid[c.geom]
+            if (a == 19 or b == 19) and (c.geom1 in pads or c.geom2 in pads):
+                mj.mj_contactForce(m, d, k, force)
+                frame[19 + int(pads[1] in c.geom)] += force[0]
+            if 0 < min(a, b) < 19 < max(a, b) and c.dist < -0.001:
                 blocked = True
-        if 100 <= frame <= 400:
-            axes = d.xmat[11].reshape(3, 3)
-            centre = (d.xpos[15] + d.xpos[18]) * 0.5 + axes[:, 2] * 0.022
-            assert norm(centre - obj - offset) < 0.005
-            assert norm(axes[:, 2] - u) < 0.002 and abs(axes[:, 0] @ jaw) > 0.9999
-    return blocked
+    assert abs(d.time - 7.2) < 1e-6 and np.isfinite(frames).all()
+    bilateral = frames[:, 19:].min(axis=1) > 0.1
+    lift = frames[:, 14] - frames[0, 14]
+    carry = bilateral[176:400]
+    metrics = {
+        "lift": round(float(lift[176]), 4),
+        "contactFrames": int(carry.sum()),
+        "error": round(float(norm(frames[400, 12:15] - target)), 4),
+        "blocked": blocked,
+        "released": bool(np.all(frames[520:, 19:] == 0)),
+    }
+    return frames, metrics
 
 
-def export(folder):
-    m = mj.MjModel.from_xml_path(str(MODEL))
-    first_object = m.nbody
-    robot(m, folder)
-    for i in range(12):
-        data = json.loads((folder / f"{i}.json").read_text())
-        base, _, u, jaw, offset, _ = setup(i)
-        m = collision_world(folder / f"{i}.xml", base)
-        d = mj.MjData(m)
-        blocked = []
-        tracks = []
-        for pose in data["poses"]:
-            target = np.array(pose) + Z * data["lift"]
-            q, obj = path(i, target)
-            np.testing.assert_allclose(obj[200], target)
-            blocked.append(validate(m, d, first_object, q, obj, u, jaw, offset))
-            tracks.append(np.column_stack([q, obj]).round(6).tolist())
-        np.testing.assert_allclose(
-            np.ptp(np.array(tracks)[:, :51], axis=0), 0, atol=1e-5
-        )
-        (folder / f"{i}-arm.json").write_text(
-            json.dumps(
-                {"base": base, "tracks": tracks, "blocked": blocked},
-                separators=(",", ":"),
-            )
-        )
-        print(i, data["name"], len(tracks), sum(blocked), "blocked", flush=True)
+def export(folder, i):
+    data = json.loads((folder / f"{i}.json").read_text())
+    m = model(i, folder)
+    base = setup(i)[0]
+    rails = (
+        [
+            {"pos": m.geom(g).pos.tolist(), "size": m.geom(g).size.tolist()}
+            for g in ["rail-1", "rail1"]
+        ]
+        if i < 3
+        else []
+    )
+    results = [rollout(i, m, np.array(t) + Z * data["lift"]) for t in data["poses"]]
+    frames, metrics = zip(*results, strict=True)
+    np.stack(frames).tofile(folder / f"{i}-motion.bin")
+    (folder / f"{i}-arm.json").write_text(
+        json.dumps({"base": base, "rails": rails, "trials": metrics}, indent=2)
+    )
+    print(
+        i,
+        data["name"],
+        min(x["lift"] for x in metrics),
+        min(x["contactFrames"] for x in metrics),
+        max(x["error"] for x in metrics),
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
-    export(Path(sys.argv[1]))
+    from concurrent.futures import ProcessPoolExecutor
+    from functools import partial
+
+    folder = Path(sys.argv[1])
+    robot(model(0, folder), folder)
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        list(
+            pool.map(
+                partial(export, folder),
+                map(int, sys.argv[2:]) if sys.argv[2:] else range(12),
+            )
+        )
