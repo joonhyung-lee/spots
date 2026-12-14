@@ -56,11 +56,11 @@ Official Implementation of the paper ***SPOTS: Stable Placement of Objects with 
 
 ### Placement density in 3D
 
-Open [the comparison](demo/placement/index.html) locally or run
-`python -m demo.placement.viewer` for an interactive mjlab + Viser view.
-See [viewer setup and data sources](demo/placement/README.md) for the separate viewer environment.
+[![White Rack — 35 parallel drops, a weighted KDE and eight sampled placements with relative scores](demo/placement/renders/density.gif)](demo/placement/README.md#white-rack-scoring-example)
 
-[![Placement density over the white rack](demo/placement/renders/Focus-map.webp)](demo/placement/README.md)
+Surface height shows relative density. We draw eight locations with probability proportional to their scores.
+
+[Local comparison](demo/placement/index.html) · [Viewer setup](demo/placement/README.md) · `python -m demo.placement.viewer`
 
 ### Dish Rack Scene
 <p float="left">

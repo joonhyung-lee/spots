@@ -194,10 +194,10 @@ function focus() {
   if ($("arm").checked) {
     const shelf = index >= 3 && index <= 8;
     mid.splice(0, 3, ...(shelf ? [0.46, 0.04, 1.08] : [0.73, 0.04, 1.06]));
-    offset = shelf ? [-0.83, -1.62, 0.8] : [0.72, -1.53, 1.04];
+    offset = shelf ? [-1.35, -1.13, 0.7] : [0.98, -1.48, 0.82];
     if (index === 7 || index === 8) {
       mid.splice(0, 3, 0.56, 0.02, 1.05);
-      offset = [-1.12, -1.15, 0.61];
+      offset = [-1.35, -0.96, 0.56];
     }
     const scale = Math.max(1, 1.04 / camera.aspect);
     offset = offset.map((x) => x * scale);
@@ -272,8 +272,7 @@ function positionLabels() {
       dir === 1 && !$("ego").hidden && left + 30 > $("ego").offsetLeft
         ? $("ego").offsetHeight + 34
         : 52;
-    const bottomLimit =
-      h - (dir === 1 && left + 30 > $("pose").offsetLeft ? 86 : 24);
+    const bottomLimit = h - (left + 30 > $("pose").offsetLeft ? 86 : 24);
     const gap = Math.min(
       36,
       (bottomLimit - topLimit) / Math.max(1, group.length - 1),

@@ -13,7 +13,7 @@ const colors = [
   "#4854bd",
   "#874bae",
 ];
-const step = 4;
+const segments = 24;
 
 function svg(tag, attrs) {
   const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
@@ -23,8 +23,8 @@ function svg(tag, attrs) {
 
 export function lane(arm, id) {
   // Match the two contact geom offsets in arm.collision_world.
-  const points = [];
-  for (let k = anchors[0]; k <= anchors.at(-1); k += step) {
+  const knots = [];
+  for (const k of anchors) {
     setJoints(arm, k);
     const a = arm.joints[8].link.localToWorld(
       new T.Vector3(-0.0105, 0.0058, 0.022),
@@ -32,8 +32,12 @@ export function lane(arm, id) {
     const b = arm.joints[11].link.localToWorld(
       new T.Vector3(0.0105, 0.0058, 0.022),
     );
-    points.push(a.lerp(b, 0.5));
+    knots.push(a.lerp(b, 0.5));
   }
+  // A visual guide through measured pad midpoints. Replay still uses mj_step samples.
+  const points = new T.CatmullRomCurve3(knots).getPoints(
+    segments * (knots.length - 1),
+  );
   const color = colors[id];
   const group = svg("g", { color });
   const line = svg("polyline", {
@@ -42,7 +46,7 @@ export function lane(arm, id) {
     "stroke-linejoin": "round",
   });
   const arrow = svg("path", {
-    d: "M 5 0 L -4 -4 L -3 0 L -4 4 Z",
+    d: "M 6 0 L -5 -5 L -3 0 L -5 5 Z",
     fill: color,
   });
   const dots = anchors.map((_, i) =>
@@ -54,7 +58,7 @@ export function lane(arm, id) {
   );
   group.append(line, arrow, ...dots);
   const projected = points.map(() => new T.Vector3());
-  // Recorded paths are fixed in world space. Only a view change needs reprojection.
+  // Curves are fixed in world space. Only a view change needs reprojection.
   const previous = new T.Matrix4(),
     current = new T.Matrix4();
   let width, height;
@@ -75,10 +79,10 @@ export function lane(arm, id) {
     });
     line.setAttribute("points", coords.join(" "));
     dots.forEach((dot, i) => {
-      const j = (anchors[i] - anchors[0]) / step;
+      const j = i * segments;
       dot.setAttribute("transform", "translate(" + coords[j] + ")");
     });
-    const j = points.length - 10,
+    const j = points.length - 13,
       a = projected[j - 1],
       b = projected[j + 1];
     const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;

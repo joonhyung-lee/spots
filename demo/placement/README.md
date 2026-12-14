@@ -9,8 +9,9 @@ to follow the fingers. The two readings in newtons are the summed normal
 forces between the object and each pad. The group count includes grasps with
 both readings above 0.1 N at the displayed instant.
 
-**Paths** traces the midpoint of the two gripper pads from grasp to release.
-The five markers show grasp, lift, mid-carry, approach and release.
+**Paths** draws a smooth guide through five measured gripper pad midpoints
+at grasp, lift, mid-carry, approach and release. The curve interpolates
+between markers. Playback uses the original MuJoCo states.
 Each color identifies a proposal. Hover over a score to highlight its path
 or click to isolate it. Grip view and free drops hide the paths.
 The three rack scenes keep their carry height and lower the robot's release
@@ -67,6 +68,37 @@ test server running.
 
 ```sh
 python demo/placement/web/gallery.py http://127.0.0.1:8080/demo/
+```
+
+## White Rack scoring example
+
+The [README animation](renders/density.gif) runs a fresh experiment with the
+desktop scene. Of 39 recorded release sites, 35 cleared the initial collision
+check. Each drop ran independently in MuJoCo with up to eight workers. All
+35 met the viewer's settling test. The animation overlays the first second of
+six trials for readability.
+
+For each settled trial we measure the range Δq<sub>w</sub> of the quaternion's
+scalar component from the sixth recorded pose onward. Larger dots indicate
+higher weights, given by 0.01 / (0.01 + Δq<sub>w</sub>). We fit the weighted
+Gaussian KDE to release coordinates. All sites share a height, so the surface
+plots density over XY divided by its peak on a 96 × 96 grid.
+
+The final panel shows eight draws with replacement (NumPy seed 8).
+Each label is a relative score. The probability of drawing a grid cell is
+its score divided by the sum of all cell scores. These samples are proposals,
+and the browser demo uses a separate set of eight ranked releases.
+
+To regenerate the figure, use the viewer environment, Chrome, FFmpeg and
+the exported White Rack mesh from the browser build above.
+
+```sh
+python -m pip install playwright
+npm install --prefix /tmp/spots-figure esbuild@0.25.10 three@0.180.0
+export NODE_PATH=/tmp/spots-figure/node_modules
+export PATH="$NODE_PATH/.bin:$PATH"
+python -m demo.placement.figure.data /tmp/spots-figure/data.json
+python demo/placement/figure/render.py /tmp/spots-figure/data.json /tmp/spots-site/demo/data/0.glb
 ```
 
 ## Placement scoring

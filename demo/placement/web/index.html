@@ -310,16 +310,18 @@
       pointer-events: none;
     }
     #routes g {
-      opacity: 0.63;
+      opacity: 0.85;
     }
     #routes polyline {
-      stroke-width: 1.6;
+      stroke-width: 5;
+      stroke-opacity: 0.42;
+      stroke-linecap: round;
     }
     #routes circle {
-      r: 3px;
+      r: 5px;
     }
     #routes circle:last-child {
-      r: 4px;
+      r: 6px;
       stroke: white;
     }
     #routes:has(.highlight) g {
@@ -331,11 +333,12 @@
     }
     #routes.single polyline,
     #routes .highlight polyline {
-      stroke-width: 2.4;
+      stroke-width: 7;
+      stroke-opacity: 0.54;
     }
     #routes.single circle,
     #routes .highlight circle {
-      r: 5px;
+      r: 7px;
     }
     #scores {
       position: absolute;
@@ -868,5 +871,5 @@
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=13"></script>
+  <script type="module" src="./app.js?v=14"></script>
 </html>
