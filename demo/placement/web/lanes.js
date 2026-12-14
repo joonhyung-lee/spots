@@ -1,8 +1,8 @@
 import * as T from "three";
 import { setJoints } from "./robot.js";
 
-// Recorded frames at grasp, lift, mid-carry, approach and release.
-const anchors = [100, 176, 244, 312, 400];
+// Include mid-lift, two carry samples and mid-descent between the phase boundaries.
+const anchors = [100, 138, 176, 226, 262, 312, 356, 400];
 const colors = [
   "#cb3d27",
   "#e18416",
@@ -52,7 +52,9 @@ export function lane(arm, id) {
   const dots = anchors.map((_, i) =>
     svg("circle", {
       stroke: color,
-      fill: new T.Color("white").lerp(new T.Color(color), i / 4).getStyle(),
+      fill: new T.Color("white")
+        .lerp(new T.Color(color), i / (anchors.length - 1))
+        .getStyle(),
       "stroke-width": 1.6,
     }),
   );

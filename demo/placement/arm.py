@@ -93,9 +93,9 @@ def path(i, target):
     else:
         via = target + (0.04 if i >= 9 else 0.16 if i == 2 else 0.08) * Z
         up = pick + (0.29 if i == 2 else 0.19) * Z
-    # Keep the carry clearance and descend another 15 mm only at the rack.
+    # Keep carry clearance. Small Rack needs a shorter descent to retain pad contact.
     if i < 3:
-        target = target - 0.015 * Z
+        target = target - (0.124 if i == 2 else 0.140) * Z
     waypoints = [(78, via)]
     if i in (7, 8) and target[0] > 1 and target[1] < 0.25:
         waypoints = [

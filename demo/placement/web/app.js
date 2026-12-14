@@ -503,9 +503,9 @@ async function load() {
   const [res, glb, plan, loaded, buffer] = await Promise.all([
     fetch(url + ".json?v=11"),
     new GLTFLoader().loadAsync(url + ".glb?v=11"),
-    fetch(url + "-arm.json?v=13").then((r) => r.json()),
+    fetch(url + "-arm.json?v=15").then((r) => r.json()),
     fleet,
-    fetch(url + "-motion.bin?v=13").then((r) => r.arrayBuffer()),
+    fetch(url + "-motion.bin?v=15").then((r) => r.arrayBuffer()),
   ]);
   config = await res.json();
   arms = loaded;

@@ -9,13 +9,14 @@ to follow the fingers. The two readings in newtons are the summed normal
 forces between the object and each pad. The group count includes grasps with
 both readings above 0.1 N at the displayed instant.
 
-**Paths** draws a smooth guide through five measured gripper pad midpoints
-at grasp, lift, mid-carry, approach and release. The curve interpolates
+**Paths** draws a smooth guide through eight measured gripper pad midpoints
+from grasp through lift, carry, descent and release. The curve interpolates
 between markers. Playback uses the original MuJoCo states.
 Each color identifies a proposal. Hover over a score to highlight its path
 or click to isolate it. Grip view and free drops hide the paths.
-The three rack scenes keep their carry height and lower the robot's release
-target by 15 mm on the final descent.
+The rack scenes keep their carry height. Release targets are 140 mm below
+the free-drop start for White Rack and Black Rack, and 124 mm below it for
+Small Rack. Contact with the rack can change where the plate separates.
 
 **Ego view** follows the wrist camera of the highest-density proposal until
 you select another score. The quaternion shows the same object's orientation
