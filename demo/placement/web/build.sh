@@ -11,7 +11,7 @@ licenses=$(python -c 'import importlib.metadata as m; d=m.distribution("mujoco")
 python -m demo.placement.export_web "$out/data"
 python -m demo.placement.arm "$out/data"
 mkdir -p "$out/gallery"
-cp "$web"/../gallery/*.gif "$out/gallery/"
+cp "$web"/../gallery/*.gif "$web"/../gallery/white-rack.png "$out/gallery/"
 cp "$web/index.html" "$web/physics.js" "$out/"
 cp "$modules/@mujoco/mujoco/mujoco.js" "$modules/@mujoco/mujoco/mujoco.wasm" "$out/"
 cp "$modules/three/LICENSE" "$out/THREE-LICENSE.txt"

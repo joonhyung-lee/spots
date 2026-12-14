@@ -10,6 +10,10 @@ SITES = {
         ("shelf_row1", 0.755, [(0, y) for y in (0.06, 0.12, 0.18)]),
         ("shelf_row3", 1.255, [(0, y) for y in (-0.17, -0.11, -0.05, 0.07, 0.13)]),
     ],
+    "Books and glass": [
+        ("shelf_row1", 0.755, [(x, y) for x in (-0.03, 0.02) for y in (0.035, 0.095, 0.155)]),
+        ("shelf_row2", 1.055, [(0, -0.18), (0, -0.125)]),
+    ],
     "Category shelf": [
         ("shelf_row1", 0.83, [(-0.05, y) for y in (0.04, 0.11, 0.17)]),
         ("shelf_row2", 1.01, [(-0.05, y) for y in (-0.015, 0.04)]),

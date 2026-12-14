@@ -5,7 +5,7 @@ self.onmessage = async ({ data: { index, poses, lift } }) => {
   try {
     const mj = await engine;
     if (scene !== index) {
-      const response = await fetch("./data/" + index + ".xml?v=9");
+      const response = await fetch("./data/" + index + ".xml?v=10");
       if (!response.ok) throw Error(response.statusText);
       const next = mj.MjModel.from_xml_string(await response.text());
       model?.delete();

@@ -54,7 +54,7 @@ previews.forEach((button, i) => {
 });
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
-  () => new Worker("./physics.js?v=9", { type: "module" }),
+  () => new Worker("./physics.js?v=10", { type: "module" }),
 );
 let world,
   config,
@@ -127,7 +127,10 @@ function focus() {
     offset = [0.55, -0.81, 1.4];
   }
   if (config.regions) {
-    if (index === 6 || index === 8) {
+    if (index === 7) {
+      mid.splice(0, 3, 0.8, 0, 0.96);
+      offset = [-1.08, -0.24, 0.32];
+    } else if (index === 6 || index === 8) {
       mid.splice(0, 3, index === 6 ? 0.8 : 0.9, 0, index === 6 ? 1.1 : 1.01);
       offset = index === 6 ? [-1.22, -0.37, 0.39] : [-1.05, -0.27, 0.37];
     } else {
@@ -139,6 +142,10 @@ function focus() {
     const shelf = index >= 3 && index <= 8;
     mid.splice(0, 3, ...(shelf ? [0.46, 0.04, 1.08] : [0.73, 0.04, 1.06]));
     offset = shelf ? [-0.83, -1.62, 0.8] : [0.72, -1.53, 1.04];
+    if (index === 7 || index === 8) {
+      mid.splice(0, 3, 0.56, 0.02, 1.05);
+      offset = [-1.12, -1.15, 0.61];
+    }
     const scale = Math.max(1, 1.04 / camera.aspect);
     offset = offset.map((x) => x * scale);
   }
@@ -395,11 +402,11 @@ async function load() {
     (tile.offsetWidth - gallery.clientWidth) / 2;
   const url = "./data/" + index;
   const [res, glb, plan, loaded, buffer] = await Promise.all([
-    fetch(url + ".json?v=9"),
-    new GLTFLoader().loadAsync(url + ".glb?v=9"),
-    fetch(url + "-arm.json?v=9").then((r) => r.json()),
+    fetch(url + ".json?v=10"),
+    new GLTFLoader().loadAsync(url + ".glb?v=10"),
+    fetch(url + "-arm.json?v=10").then((r) => r.json()),
     fleet,
-    fetch(url + "-motion.bin?v=9").then((r) => r.arrayBuffer()),
+    fetch(url + "-motion.bin?v=10").then((r) => r.arrayBuffer()),
   ]);
   config = await res.json();
   arms = loaded;
@@ -457,7 +464,7 @@ async function load() {
   });
   maps = await Promise.all(
     config.maps.map(async ([pos, size], j) => {
-      const texture = await loadTexture.loadAsync(url + "-" + j + ".png?v=9");
+      const texture = await loadTexture.loadAsync(url + "-" + j + ".png?v=10");
       texture.colorSpace = T.SRGBColorSpace;
       texture.flipY = false;
       const plane = new T.Mesh(

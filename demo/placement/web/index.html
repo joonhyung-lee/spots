@@ -428,6 +428,9 @@
       aspect-ratio: 384 / 312;
       margin: 0;
     }
+    #gallery button:first-of-type img {
+      background: url("./gallery/white-rack.png") center / cover;
+    }
     #gallery button:hover {
       border-color: #828b95;
     }
@@ -575,67 +578,74 @@
     <section class="sidebar">
       <h2>Gallery</h2>
       <div id="gallery" class="guide" aria-label="Scene previews">
-        <h3>Dish rack</h3>
-        <button disabled aria-label="White rack">
-          <img src="./gallery/0.gif?v=9" loading="lazy" alt="" /><span
-            >White rack</span
+        <h3>Dish Rack</h3>
+        <button disabled aria-label="White Rack">
+          <img
+            src="./gallery/0.gif?v=10"
+            loading="eager"
+            fetchpriority="high"
+            onerror="
+              this.onerror = null;
+              this.src = './gallery/white-rack.png';
+            "
+            alt=""
+          /><span>White Rack</span>
+        </button>
+        <button disabled aria-label="Black Rack">
+          <img src="./gallery/1.gif?v=10" loading="lazy" alt="" /><span
+            >Black Rack</span
           >
         </button>
-        <button disabled aria-label="Black rack">
-          <img src="./gallery/1.gif?v=9" loading="lazy" alt="" /><span
-            >Black rack</span
-          >
-        </button>
-        <button disabled aria-label="Small rack">
-          <img src="./gallery/2.gif?v=9" loading="lazy" alt="" /><span
-            >Small rack</span
+        <button disabled aria-label="Small Rack">
+          <img src="./gallery/2.gif?v=10" loading="lazy" alt="" /><span
+            >Small Rack</span
           >
         </button>
         <h3>Bookshelf</h3>
         <button disabled aria-label="Bookshelf">
-          <img src="./gallery/3.gif?v=9" loading="lazy" alt="" /><span
+          <img src="./gallery/3.gif?v=10" loading="lazy" alt="" /><span
             >Bookshelf</span
           >
         </button>
-        <button disabled aria-label="Dense bookshelf">
-          <img src="./gallery/4.gif?v=9" loading="lazy" alt="" /><span
-            >Dense bookshelf</span
+        <button disabled aria-label="Dense Bookshelf">
+          <img src="./gallery/4.gif?v=10" loading="lazy" alt="" /><span
+            >Dense Bookshelf</span
           >
         </button>
-        <button disabled aria-label="Small bookshelf">
-          <img src="./gallery/5.gif?v=9" loading="lazy" alt="" /><span
-            >Small bookshelf</span
+        <button disabled aria-label="Small Bookshelf">
+          <img src="./gallery/5.gif?v=10" loading="lazy" alt="" /><span
+            >Small Bookshelf</span
           >
         </button>
-        <button disabled aria-label="Books by genre">
-          <img src="./gallery/6.gif?v=9" loading="lazy" alt="" /><span
-            >Books by genre</span
+        <button disabled aria-label="Books by Genre">
+          <img src="./gallery/6.gif?v=10" loading="lazy" alt="" /><span
+            >Books by Genre</span
           >
         </button>
-        <button disabled aria-label="Books and glass">
-          <img src="./gallery/7.gif?v=9" loading="lazy" alt="" /><span
-            >Books and glass</span
+        <button disabled aria-label="Books and Glass">
+          <img src="./gallery/7.gif?v=10" loading="lazy" alt="" /><span
+            >Books and Glass</span
           >
         </button>
-        <button disabled aria-label="Category shelf">
-          <img src="./gallery/8.gif?v=9" loading="lazy" alt="" /><span
-            >Category shelf</span
+        <button disabled aria-label="Category Shelf">
+          <img src="./gallery/8.gif?v=10" loading="lazy" alt="" /><span
+            >Category Shelf</span
           >
         </button>
         <h3>Category</h3>
-        <button disabled aria-label="Category trays">
-          <img src="./gallery/9.gif?v=9" loading="lazy" alt="" /><span
-            >Category trays</span
+        <button disabled aria-label="Category Trays">
+          <img src="./gallery/9.gif?v=10" loading="lazy" alt="" /><span
+            >Category Trays</span
           >
         </button>
         <button disabled aria-label="Fruit">
-          <img src="./gallery/10.gif?v=9" loading="lazy" alt="" /><span
+          <img src="./gallery/10.gif?v=10" loading="lazy" alt="" /><span
             >Fruit</span
           >
         </button>
-        <button disabled aria-label="Can and trays">
-          <img src="./gallery/11.gif?v=9" loading="lazy" alt="" /><span
-            >Can and trays</span
+        <button disabled aria-label="Can and Trays">
+          <img src="./gallery/11.gif?v=10" loading="lazy" alt="" /><span
+            >Can and Trays</span
           >
         </button>
       </div>
@@ -741,5 +751,5 @@
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=9"></script>
+  <script type="module" src="./app.js?v=10"></script>
 </html>

@@ -102,6 +102,10 @@ def capture(page, index):
             ],
             check=True,
         )
+        if index == 0:
+            (OUT / "white-rack.png").write_bytes(
+                Path(tmp, f"{len(FRAMES) - 1:03d}.png").read_bytes()
+            )
     print(status, flush=True)
 
 
