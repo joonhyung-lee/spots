@@ -82,7 +82,7 @@
     },
     {
       "lift": 0.2723,
-      "contactFrames": 220,
+      "contactFrames": 224,
       "error": 0.0252,
       "blocked": false,
       "released": true

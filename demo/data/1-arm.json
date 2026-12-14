@@ -34,7 +34,7 @@
     {
       "lift": 0.1744,
       "contactFrames": 218,
-      "error": 0.0307,
+      "error": 0.0308,
       "blocked": false,
       "released": true
     },
@@ -48,14 +48,14 @@
     {
       "lift": 0.1744,
       "contactFrames": 219,
-      "error": 0.0306,
+      "error": 0.0307,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1744,
       "contactFrames": 221,
-      "error": 0.0293,
+      "error": 0.0294,
       "blocked": false,
       "released": true
     },
@@ -69,21 +69,21 @@
     {
       "lift": 0.1744,
       "contactFrames": 221,
-      "error": 0.029,
+      "error": 0.0291,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1744,
       "contactFrames": 221,
-      "error": 0.0292,
+      "error": 0.0293,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1744,
       "contactFrames": 222,
-      "error": 0.0287,
+      "error": 0.0288,
       "blocked": false,
       "released": true
     }
