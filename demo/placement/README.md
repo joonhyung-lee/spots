@@ -9,6 +9,13 @@ to follow the fingers. The two readings in newtons are the summed normal
 forces between the object and each pad. The group count includes grasps with
 both readings above 0.1 N at the displayed instant.
 
+**Paths** traces the midpoint of the two gripper pads from grasp to release.
+The five markers show grasp, lift, mid-carry, approach and release.
+Each color identifies a proposal. Hover over a score to highlight its path
+or click to isolate it. Grip view and free drops hide the paths.
+The three rack scenes keep their carry height and lower the robot's release
+target by 15 mm on the final descent.
+
 **Ego view** follows the wrist camera of the highest-density proposal until
 you select another score. The quaternion shows the same object's orientation
 in world coordinates (w, x, y, z). The inset clips the first 6 cm to keep the

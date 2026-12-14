@@ -50,13 +50,18 @@ export async function robots(scene) {
 // Each row is a single MuJoCo state, followed by two contact forces.
 export const stride = 21,
   frames = 601;
-export function move(robot, k, object, single) {
+export function setJoints(robot, k) {
   const a = robot.track,
     n = k * stride;
   robot.joints.forEach(({ link, bind }, j) => {
     link.quaternion.copy(bind);
     link.rotateOnAxis(j === 0 || j === 4 ? z : y, a[n + j]);
   });
+}
+export function move(robot, k, object, single) {
+  setJoints(robot, k);
+  const a = robot.track,
+    n = k * stride;
   robot.hand.opacity = single ? 0.94 : 0.42;
   object.position.fromArray(a, n + 12);
   object.quaternion.set(a[n + 16], a[n + 17], a[n + 18], a[n + 15]).normalize();

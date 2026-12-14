@@ -1,3 +1,4 @@
+import { lane } from "./lanes.js";
 import { robots, move, stride, frames } from "./robot.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -139,6 +140,14 @@ function render() {
   }
   renderer.render(scene, camera);
   if (!$("ego").hidden) renderEye();
+  $("trails").disabled = !$("arm").checked || closeup;
+  const showPaths = !$("trails").disabled && $("trails").checked;
+  $("routes").style.display = showPaths ? "" : "none";
+  if (showPaths) {
+    const { clientWidth: w, clientHeight: h } = $("stage");
+    for (const path of lanes)
+      if (path.group.style.display !== "none") path.project(camera, w, h);
+  }
   positionLabels();
 }
 controls.addEventListener("change", render);
@@ -198,7 +207,8 @@ function focus() {
   controls.update();
   render();
 }
-let selected = -1;
+let selected = -1,
+  lanes = [];
 const ramp = ["#64769e", "#2567cf", "#008c83", "#da9400", "#cf361a"];
 $("bar").style.background = "linear-gradient(to right," + ramp.join(",") + ")";
 function densityColor(score) {
@@ -286,6 +296,7 @@ function positionLabels() {
 }
 function showScores(ids) {
   selected = -1;
+  lanes = [];
   const buttons = ids.map((id, i) => {
     const score = config.scores[id];
     const ink = densityColor(score);
@@ -296,10 +307,13 @@ function showScores(ids) {
     arms[i].root.position.set(...motion.base);
     arms[i].material.color.set(ink).lerp(new T.Color(0xffffff), 0.4);
     arms[i].blocked = motion.trials[id].blocked;
+    const path = lane(arms[i], id);
+    lanes.push(path);
     targets[i].userData.score = score;
     const rim = targets[i].children[0];
     rim.material.color.set(ink);
     function highlight(active) {
+      path.group.classList.toggle("highlight", active);
       rim.material.linewidth = active ? 3.5 : 1 + score * 1.4;
       rim.material.opacity = active ? 1 : 0.6 + 0.4 * score;
       rim.renderOrder = active ? 4 : 2 + score;
@@ -337,6 +351,7 @@ function showScores(ids) {
     };
     return button;
   });
+  $("routes").replaceChildren(...lanes.map((l) => l.group).reverse());
   $("scores").replaceChildren(...buttons);
   updateFill();
 }
@@ -360,12 +375,14 @@ function draw(k) {
   const single = selected !== -1 || paths.length === 1;
   const enabled = $("arm").checked;
   $("grip").hidden = !enabled || !single;
+  $("routes").classList.toggle("single", single);
   for (const rail of motion.rails) rail.visible = enabled;
   let contacts = 0,
     detail = "";
   let blocked = false;
   targets.forEach((mesh, i) => {
     mesh.visible = i < paths.length && (selected === -1 || selected === i);
+    if (lanes[i]) lanes[i].group.style.display = mesh.visible ? "" : "none";
     const arm = arms[i];
     arm.root.visible = mesh.visible && $("arm").checked;
     if (!mesh.visible) return;
@@ -464,6 +481,8 @@ function busy(flag) {
 function dispose() {
   if (!world) return;
   $("scores").replaceChildren();
+  lanes = [];
+  $("routes").replaceChildren();
   scene.remove(world);
   world.traverse((obj) => {
     obj.geometry?.dispose();
@@ -485,9 +504,9 @@ async function load() {
   const [res, glb, plan, loaded, buffer] = await Promise.all([
     fetch(url + ".json?v=11"),
     new GLTFLoader().loadAsync(url + ".glb?v=11"),
-    fetch(url + "-arm.json?v=11").then((r) => r.json()),
+    fetch(url + "-arm.json?v=13").then((r) => r.json()),
     fleet,
-    fetch(url + "-motion.bin?v=11").then((r) => r.arrayBuffer()),
+    fetch(url + "-motion.bin?v=13").then((r) => r.arrayBuffer()),
   ]);
   config = await res.json();
   arms = loaded;
@@ -668,6 +687,7 @@ $("fill").oninput = () => {
   updateFill();
   render();
 };
+$("trails").onchange = render;
 $("density").onchange = () => {
   maps.forEach((m) => (m.visible = $("density").checked));
   render();

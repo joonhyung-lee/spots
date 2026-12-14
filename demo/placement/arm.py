@@ -93,6 +93,9 @@ def path(i, target):
     else:
         via = target + (0.04 if i >= 9 else 0.16 if i == 2 else 0.08) * Z
         up = pick + (0.29 if i == 2 else 0.19) * Z
+    # Keep the carry clearance and descend another 15 mm only at the rack.
+    if i < 3:
+        target = target - 0.015 * Z
     waypoints = [(78, via)]
     if i in (7, 8) and target[0] > 1 and target[1] < 0.25:
         waypoints = [
@@ -311,7 +314,7 @@ def rollout(i, m, target):
     metrics = {
         "lift": round(float(lift[176]), 4),
         "contactFrames": int(carry.sum()),
-        "error": round(float(norm(frames[400, 12:15] - target)), 4),
+        "error": round(float(norm(frames[400, 12:15] - obj[200])), 4),
         "blocked": blocked,
         "released": bool(np.all(frames[520:, 19:] == 0)),
     }
