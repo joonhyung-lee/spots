@@ -33,57 +33,57 @@
   "trials": [
     {
       "lift": 0.1811,
-      "contactFrames": 218,
-      "error": 0.0449,
+      "contactFrames": 211,
+      "error": 0.0943,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.1811,
+      "contactFrames": 204,
+      "error": 0.1017,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.1811,
+      "contactFrames": 215,
+      "error": 0.0304,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.1811,
+      "contactFrames": 224,
+      "error": 0.0309,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1811,
       "contactFrames": 214,
-      "error": 0.0651,
+      "error": 0.0354,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1811,
-      "contactFrames": 223,
-      "error": 0.0303,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.1811,
-      "contactFrames": 224,
-      "error": 0.0315,
+      "contactFrames": 216,
+      "error": 0.0453,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1811,
       "contactFrames": 224,
-      "error": 0.0315,
+      "error": 0.0312,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.1811,
-      "contactFrames": 224,
-      "error": 0.0324,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.1811,
-      "contactFrames": 224,
-      "error": 0.0317,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.1811,
-      "contactFrames": 224,
-      "error": 0.0324,
+      "contactFrames": 208,
+      "error": 0.0785,
       "blocked": false,
       "released": true
     }

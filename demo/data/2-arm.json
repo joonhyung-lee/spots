@@ -33,57 +33,57 @@
   "trials": [
     {
       "lift": 0.2723,
-      "contactFrames": 221,
-      "error": 0.0302,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.2723,
-      "contactFrames": 221,
-      "error": 0.0304,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.2723,
-      "contactFrames": 220,
-      "error": 0.0302,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.2723,
-      "contactFrames": 219,
-      "error": 0.0307,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.2723,
-      "contactFrames": 220,
-      "error": 0.0305,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.2723,
-      "contactFrames": 220,
-      "error": 0.0308,
-      "blocked": false,
-      "released": true
-    },
-    {
-      "lift": 0.2723,
       "contactFrames": 218,
-      "error": 0.0311,
+      "error": 0.055,
       "blocked": false,
       "released": true
     },
     {
       "lift": 0.2723,
-      "contactFrames": 224,
-      "error": 0.0252,
+      "contactFrames": 212,
+      "error": 0.0531,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.2723,
+      "contactFrames": 215,
+      "error": 0.055,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.2723,
+      "contactFrames": 214,
+      "error": 0.0364,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.2723,
+      "contactFrames": 214,
+      "error": 0.0379,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.2723,
+      "contactFrames": 210,
+      "error": 0.0391,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.2723,
+      "contactFrames": 217,
+      "error": 0.0236,
+      "blocked": false,
+      "released": true
+    },
+    {
+      "lift": 0.2723,
+      "contactFrames": 203,
+      "error": 0.093,
       "blocked": false,
       "released": true
     }
