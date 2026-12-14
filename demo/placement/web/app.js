@@ -192,12 +192,17 @@ function focus() {
     }
   }
   if ($("arm").checked) {
-    const shelf = index >= 3 && index <= 8;
-    mid.splice(0, 3, ...(shelf ? [0.46, 0.04, 1.08] : [0.73, 0.04, 1.06]));
-    offset = shelf ? [-1.35, -1.13, 0.7] : [0.98, -1.48, 0.82];
-    if (index === 7 || index === 8) {
-      mid.splice(0, 3, 0.56, 0.02, 1.05);
-      offset = [-1.35, -0.96, 0.56];
+    // Frame the working area from the open side of each receptacle.
+    if (index < 3) {
+      mid.splice(0, 3, 0.73, 0.04, 1.06);
+      offset = [1.46, 1.17, 0.56];
+    } else if (index <= 8) {
+      const tall = index === 3 || index === 6;
+      mid.splice(0, 3, 0.545, index < 6 ? 0.1 : -0.06, tall ? 1.135 : 1.04);
+      offset = tall ? [-0.95, -0.605, 0.64] : [-0.88, -0.56, 0.59];
+    } else {
+      mid.splice(0, 3, 0.791, 0.24, 0.867);
+      offset = [0.865, 0.473, 0.684];
     }
     const scale = Math.max(1, 1.04 / camera.aspect);
     offset = offset.map((x) => x * scale);
