@@ -539,6 +539,19 @@ def get_geom_region_type2(env, obj_name):
     return corners
 
 # Avoiding Table / Mug cup
+def kitchen_region(env, name, resolution=(5, 5, 5)):
+    """Resolve the rack alias against the bodies present in this kitchen scene."""
+    name = (name or "").strip().lower()
+    if name in ("drainer", "kitchen-drainer", "dish_rack", "dish rack", "rack_base"):
+        name = next((n for n in ("dish_rack", "kitchen-drainer", "rack_base") if n in env.body_names), None)
+    elif name not in ("mug_cup", "tray"):
+        return None
+    if not name or name not in env.body_names:
+        return None
+    geometry = {"mug_cup": get_geom_region_type3, "rack_base": get_geom_region_type5}
+    return fill_object(geometry.get(name, get_geom_region_type4)(env, name), resolution)
+
+
 def get_geom_region_type3(env, obj_name):
     center_x, center_y, center_z, size_w, size_h, size_d = env.model.geom_aabb[env.model.body(obj_name).geomadr][0]
     # size_w, size_h, size_d = env.model.geom_size[env.model.body(obj_name).geomadr][0]

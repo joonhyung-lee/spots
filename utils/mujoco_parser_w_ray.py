@@ -92,12 +92,15 @@ class MuJoCoParserClassRay(MuJoCoParserClass):
         """
         self.DONE_FLAG = flag
         self.cnt = 0
+        self.quat_range_list = []
         self.feasible_place_positions = []
 
-    def init_set_state(self, scene='kitchen'):
+    def init_set_state(self, scene='kitchen', seed=None):
         """
             Initialize set environment configuration
         """
+        if seed is not None:
+            np.random.seed(seed)
         if scene == 'kitchen_white':
             # Move tables and robot base
             self.model.body('base_table').pos = np.array([0,0,0])
@@ -511,17 +514,12 @@ class MuJoCoParserClassRay(MuJoCoParserClass):
     def get_feasible_position(self, positions, scene='kitchen', target_obj_name='obj_box_01', MODE='offscreen',var_threshold=0.0005, offset=np.array([0, 0, 0.05]), init_q=INIT_UR_Q, nstep=1, end_tick=3000, perturb_tick=500, noise_scale=0.01, VERBOSE=False, quat_bounds=None):
         super().reset()
         self.MODE = MODE
-        self.DONE_FLAG = False
+        self.reset_env()
         target_obj_jntadr = self.model.body(target_obj_name).jntadr[0]
         target_obj_qposadr = self.model.jnt_qposadr[target_obj_jntadr]
-        p_list = []
-        R_list = []
-        quat_list = []
-        body1s_list, body2s_list = [], []
-        self.feasible_place_positions = []
-
-        for p_idx, p in enumerate(positions):
-            # print(f"The # of positions: [{p_idx+1}/{len(positions)}]")
+        for p in positions:
+            quat_list = []
+            R_list = []
             super().forward(q=init_q,joint_idxs=self.idxs_forward)
             p_copy = p.copy()
             p_copy += offset
@@ -551,7 +549,6 @@ class MuJoCoParserClassRay(MuJoCoParserClass):
                 p_obj, R_obj = super().get_pR_body(body_name=target_obj_name)
                 quat_ = r2quat(R_obj)
                 quat_list.append(quat_)
-                p_list.append(p_obj)
                 R_list.append(r2rpy(R_obj, unit='deg'))
                 if self.MODE == 'window':
                     self.MODE == 'window'
@@ -563,7 +560,6 @@ class MuJoCoParserClassRay(MuJoCoParserClass):
 
             p_obj, R_obj = super().get_pR_body(body_name=target_obj_name)
             R_final = r2rpy(R_obj, unit='deg')
-            p_list.append(p_obj)
             R_list.append(R_final)
             super().reset()
 
