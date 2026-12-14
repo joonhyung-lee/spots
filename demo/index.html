@@ -77,6 +77,34 @@
       pointer-events: none;
       color: #305152;
     }
+    #phase,
+    #warning {
+      position: absolute;
+      font-size: 12px;
+      color: #445058;
+      background: #fffffff0;
+      border-radius: 5px;
+      padding: 4px 8px;
+      pointer-events: none;
+    }
+    #phase {
+      top: 10px;
+      left: 10px;
+    }
+    #phase:empty {
+      display: none;
+    }
+    #warning {
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      color: #963b18;
+    }
+    #scores .blocked span::after {
+      content: " †";
+      color: #963b18;
+    }
     #state:empty {
       display: none;
     }
@@ -602,6 +630,8 @@
 
       <div id="stage">
         <div id="scores"></div>
+        <span id="phase"></span>
+        <span id="warning" hidden>† Path intersects the scene</span>
         <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
       </div>
       <div class="player" role="group" aria-label="Simulation playback">
@@ -635,20 +665,20 @@
             type="range"
             id="time"
             min="0"
-            max="200"
-            value="200"
+            max="600"
+            value="600"
             aria-label="Simulation time"
             disabled
           />
         </div>
         <span class="clock"
-          ><output id="elapsed">2.40</output
-          ><span class="total"> / 2.40 s</span></span
+          ><output id="elapsed">7.20</output
+          ><span class="total" id="total"> / 7.20 s</span></span
         >
         <select id="speed" aria-label="Playback speed" title="Playback speed">
           <option value=".25">0.25×</option>
-          <option value=".5" selected>0.5×</option>
-          <option value="1">1×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
           <option value="2">2×</option>
         </select>
       </div>
@@ -669,6 +699,9 @@
             value="35"
           /><output id="pct" for="fill">35%</output></label
         >
+        <label title="Kinematic pick and place · MuJoCo release"
+          >UR5e<input type="checkbox" id="arm" checked disabled
+        /></label>
         <label>Map<input type="checkbox" id="density" checked /></label>
         <div
           class="legend"
@@ -689,5 +722,5 @@
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </html>
