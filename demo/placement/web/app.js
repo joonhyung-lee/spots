@@ -39,7 +39,6 @@ scene.add(light, light.target, new T.HemisphereLight(0xffffff, 0xe3edf3, 1.58));
 const previews = $("gallery").querySelectorAll("button");
 previews.forEach((button, i) => {
   button.onclick = () => {
-    $("gallery").classList.remove("guide");
     if (i === index && paths.length) {
       pause();
       draw(0);
@@ -52,6 +51,13 @@ previews.forEach((button, i) => {
       $("stage").scrollIntoView({ block: "start" });
   };
 });
+document.querySelector("main").addEventListener(
+  "click",
+  () => {
+    $("gallery").classList.remove("guide");
+  },
+  { once: true },
+);
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
   () => new Worker("./physics.js?v=11", { type: "module" }),
@@ -247,7 +253,7 @@ function positionLabels() {
     if (!group.length) continue;
     const edge = dir === -1 ? group[0].x : group.at(-1).x;
     const left = T.MathUtils.clamp(
-      edge + dir * Math.min(132, w * 0.22),
+      edge + dir * Math.min(112, w * 0.215),
       dir < 0 ? 32 : w / 2 + 30,
       dir < 0 ? w / 2 - 30 : w - 32,
     );
@@ -259,7 +265,7 @@ function positionLabels() {
     const bottomLimit =
       h - (dir === 1 && left + 30 > $("pose").offsetLeft ? 86 : 24);
     const gap = Math.min(
-      41,
+      36,
       (bottomLimit - topLimit) / Math.max(1, group.length - 1),
     );
     let last = topLimit - gap;
@@ -293,11 +299,20 @@ function showScores(ids) {
     targets[i].userData.score = score;
     const rim = targets[i].children[0];
     rim.material.color.set(ink);
-    rim.material.linewidth = 1.2 + score * 1.6;
-    rim.material.opacity = 0.65 + 0.35 * score;
-    rim.renderOrder = 2 + score;
+    function highlight(active) {
+      rim.material.linewidth = active ? 3.5 : 1 + score * 1.4;
+      rim.material.opacity = active ? 1 : 0.6 + 0.4 * score;
+      rim.renderOrder = active ? 4 : 2 + score;
+    }
+    highlight(false);
     const button = document.createElement("button");
     button.style.setProperty("--ink", ink);
+    for (const event of ["mouseenter", "mouseleave", "focus", "blur"]) {
+      button.addEventListener(event, () => {
+        highlight(button.matches(":hover, :focus-visible"));
+        render();
+      });
+    }
     const text = score > 0 && score < 0.01 ? "<0.01" : score.toFixed(2);
     button.append(document.createElement("i"));
     const value = document.createElement("span");
@@ -364,6 +379,15 @@ function draw(k) {
         (selected === -1 && paths.length > 1 ? 0.23 : 0.58) *
         (0.65 + mesh.userData.score * 0.35);
       const [l, r] = move(arm, k, mesh, single);
+      // Fade the other arms after release so the resting poses stay readable.
+      if (!single && k > 432) {
+        const fade = T.MathUtils.smoothstep(k, 432, 520);
+        if (i === 0) arm.material.opacity += 0.18 * fade;
+        else {
+          arm.material.opacity *= 1 - fade;
+          arm.hand.opacity *= 1 - fade;
+        }
+      }
       if (Math.min(l, r) > 0.1) contacts++;
       if (single) detail = " · " + l.toFixed(1) + " / " + r.toFixed(1) + " N";
       if (closeup) {
@@ -382,7 +406,7 @@ function draw(k) {
   });
   if (!single && k >= 64 && k < 432)
     detail = " · " + contacts + "/" + paths.length + " gripping";
-  $("phase").textContent = enabled ? phase + detail : "";
+  $("phase").textContent = enabled && k < end() ? phase + detail : "";
   $("warning").hidden = !blocked;
   const tracked = Math.max(0, selected);
   $("ego").hidden = !enabled;
@@ -488,7 +512,8 @@ async function load() {
   ]) {
     world.getObjectByName(name).material = new T.MeshStandardMaterial({
       color,
-      flatShading: true, roughness: 0.84,
+      flatShading: true,
+      roughness: 0.84,
     });
   }
   motion.rails = plan.rails.map(({ pos, size }) => {
