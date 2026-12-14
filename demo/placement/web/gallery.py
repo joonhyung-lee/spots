@@ -38,6 +38,14 @@ def capture(page, index):
     page.wait_for_function("!document.querySelector('#run').disabled")
     status = page.locator("#state").inner_text()
     assert "8 trials" in status, status
+    assert page.locator("#scores button").count() == 8
+    assert page.locator("#ticks span").all_text_contents() == [
+        "0",
+        "0.25",
+        "0.50",
+        "0.75",
+        "1",
+    ]
     with TemporaryDirectory() as tmp:
         for number, frame in enumerate(FRAMES):
             pixel_data = page.evaluate(

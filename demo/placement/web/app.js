@@ -83,6 +83,7 @@ function render() {
     buffer.needsUpdate = true;
   }
   renderer.render(scene, camera);
+  positionLabels();
 }
 controls.addEventListener("change", render);
 new ResizeObserver(() => {
@@ -117,24 +118,106 @@ function focus() {
   render();
 }
 let selected = -1;
+const ramp = ["#64769e", "#2567cf", "#008c83", "#da9400", "#cf361a"];
+$("bar").style.background = "linear-gradient(to right," + ramp.join(",") + ")";
+function densityColor(score) {
+  const x = score * (ramp.length - 1),
+    i = Math.min(Math.floor(x), ramp.length - 2);
+  const color = new T.Color(ramp[i]).convertLinearToSRGB();
+  color.lerp(new T.Color(ramp[i + 1]).convertLinearToSRGB(), x - i);
+  return "#" + color.getHexString(T.LinearSRGBColorSpace);
+}
+function updateFill() {
+  for (const mesh of targets) {
+    const score = mesh.userData.score ?? 1;
+    mesh.material.opacity = (+$("fill").value / 100) * (0.3 + 0.7 * score);
+  }
+}
+
+// Project the visual center rather than the free-joint origin at the base.
+function positionLabels() {
+  const stage = $("stage"),
+    w = stage.clientWidth,
+    h = stage.clientHeight;
+  const labels = [];
+  for (const [i, button] of Array.from($("scores").children).entries()) {
+    const mesh = targets[i];
+    if (!mesh?.visible) {
+      button.hidden = true;
+      continue;
+    }
+    const point = mesh.geometry.boundingSphere.center
+      .clone()
+      .applyMatrix4(mesh.matrixWorld)
+      .project(camera);
+    const x = ((1 + point.x) * w) / 2,
+      y = ((1 - point.y) * h) / 2;
+    button.hidden = point.z > 1 || point.z < -1;
+    button.classList.toggle("outside", x < 0 || x > w || y < 0 || y > h);
+    if (!button.hidden)
+      labels.push({
+        button,
+        x: T.MathUtils.clamp(x, 6, w - 6),
+        y: T.MathUtils.clamp(y, 6, h - 6),
+      });
+  }
+  // Split into left and right columns, preserving vertical order on each side.
+  labels.sort((a, b) => a.x - b.x);
+  const mid =
+    labels.length === 1 && labels[0].x < w / 2
+      ? 0
+      : Math.ceil(labels.length / 2);
+  for (const dir of [-1, 1]) {
+    const group = dir === -1 ? labels.slice(0, mid) : labels.slice(mid);
+    if (!group.length) continue;
+    const edge = dir === -1 ? group[0].x : group.at(-1).x;
+    const left = T.MathUtils.clamp(
+      edge + dir * Math.min(132, w * 0.22),
+      dir < 0 ? 32 : w / 2 + 30,
+      dir < 0 ? w / 2 - 30 : w - 32,
+    );
+    group.sort((a, b) => a.y - b.y);
+    const gap = Math.min(41, (h - 80) / Math.max(1, group.length - 1));
+    let last = 52 - gap;
+    group.forEach(({ button, x, y }, i) => {
+      const top = T.MathUtils.clamp(
+        y + (i - (group.length - 1) / 2) * gap * 0.55,
+        last + gap,
+        h - 20 - gap * (group.length - 1 - i),
+      );
+      last = top;
+      button.style.left = left + "px";
+      button.style.top = top + "px";
+      const line = button.firstElementChild;
+      line.style.width = Math.hypot(x - left, y - top) + "px";
+      line.style.transform = "rotate(" + Math.atan2(y - top, x - left) + "rad)";
+    });
+  }
+}
 function showScores(ids) {
   selected = -1;
   const buttons = ids.map((id, i) => {
     const score = config.scores[id];
-    const ink =
-      score >= 0.95 ? "#d7470e" : score >= 0.5 ? "#085bb9" : "#66798a";
+    const ink = densityColor(score);
+    targets[i].userData.score = score;
     const rim = targets[i].children[0];
     rim.material.color.set(ink);
     rim.material.linewidth = 1.2 + score * 1.6;
+    rim.material.opacity = 0.65 + 0.35 * score;
     rim.renderOrder = 2 + score;
     const button = document.createElement("button");
     button.style.setProperty("--ink", ink);
-    button.textContent = score.toFixed(2);
-    button.title = "Isolate trial " + (i + 1);
-    button.setAttribute(
-      "aria-label",
-      button.title + ", relative density " + button.textContent,
-    );
+    const text = score > 0 && score < 0.01 ? "<0.01" : score.toFixed(2);
+    button.append(document.createElement("i"));
+    const value = document.createElement("span");
+    value.textContent = text;
+    button.append(value);
+    button.title =
+      "Trial " +
+      (i + 1) +
+      " · Relative density " +
+      Number(score.toPrecision(5));
+    button.setAttribute("aria-label", "Isolate " + button.title);
     button.setAttribute("aria-pressed", "false");
     button.onclick = () => {
       selected = selected === i ? -1 : i;
@@ -146,6 +229,7 @@ function showScores(ids) {
     return button;
   });
   $("scores").replaceChildren(...buttons);
+  updateFill();
 }
 function draw(k) {
   $("time").value = k;
@@ -180,6 +264,7 @@ function busy(flag) {
 }
 function dispose() {
   if (!world) return;
+  $("scores").replaceChildren();
   scene.remove(world);
   world.traverse((obj) => {
     obj.geometry?.dispose();
@@ -301,9 +386,12 @@ $("time").oninput = () => {
   cancelAnimationFrame(animation);
   draw(+$("time").value);
 };
-$("reset").onclick = focus;
+$("reset").onclick = () => {
+  if (selected !== -1) $("scores").children[selected]?.click();
+  focus();
+};
 $("fill").oninput = () => {
-  targets.forEach((m) => (m.material.opacity = +$("fill").value / 100));
+  updateFill();
   render();
 };
 $("density").onchange = () => {

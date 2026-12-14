@@ -116,24 +116,99 @@
       padding: 15px 0;
     }
     #scores {
-      display: grid;
-      grid-template-columns: repeat(8, 1fr);
-      gap: 5px;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
     }
     #scores button {
-      font: 600 13px system-ui;
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0;
+      background: none;
+      border: 0;
+      pointer-events: auto;
+      font: 600 13px/1.3 system-ui;
       font-variant-numeric: tabular-nums;
-      color: #253946;
-      background: white;
-      border: 1px solid #dae2e5;
-      border-top: 4px solid var(--ink);
-      padding: 5px 9px;
+      color: #152c36;
+    }
+    #scores span {
+      display: block;
+      position: relative;
+      border-radius: 5px;
+      background: #fff;
+      border: 1px solid #ccd9dc;
+      border-left: 4px solid var(--ink);
+      min-width: 48px;
+      padding: 4px 6px;
+      box-shadow: 0 1px 3px #16293217;
+    }
+    #scores i {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: 1.5px;
+      background: var(--ink);
+      transform-origin: left center;
+      pointer-events: none;
+      box-shadow: 0 0 1px white;
+    }
+    #scores i::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      top: 50%;
+      right: 0;
+      transform: translate(50%, -50%);
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 0 0 1px white;
+    }
+    #scores button:is(:hover, [aria-pressed="true"]) span {
+      border-color: var(--ink);
+      outline: 1px solid var(--ink);
+    }
+    #scores button.outside i::after {
+      width: 9px;
+      height: 10px;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      border-radius: 0;
+      box-shadow: none;
+    }
+    #scores button:hover {
+      z-index: 1;
+    }
+    #scores button:hover i {
+      height: 3px;
+    }
+    #scale {
+      width: min(360px, 100%);
+      display: grid;
+      gap: 6px;
+    }
+    #bar {
+      height: 9px;
       border-radius: 4px;
     }
-    #scores button:hover,
-    #scores button[aria-pressed="true"] {
-      background: var(--ink);
-      color: white;
+    #ticks {
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex: 1;
+    }
+    @media (max-width: 720px) {
+      .legend {
+        flex-basis: 100%;
+        flex-direction: column;
+        gap: 6px;
+      }
     }
     .embedded {
       background: white;
@@ -157,9 +232,6 @@
       justify-content: center;
     }
     @media (max-width: 860px) {
-      #scores {
-        grid-template-columns: repeat(4, 1fr);
-      }
       footer,
       .keys {
         justify-content: center;
@@ -245,12 +317,6 @@
         font-size: 14px;
       }
     }
-    #scores:has(button:only-child) {
-      grid-template-columns: auto;
-    }
-    #scores:has(button:nth-child(4):last-child) {
-      grid-template-columns: repeat(4, 1fr);
-    }
   </style>
   <main>
     <header>
@@ -259,6 +325,7 @@
       ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
     </header>
     <div id="stage">
+      <div id="scores"></div>
       <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
     </div>
     <nav>
@@ -285,13 +352,19 @@
       <button id="reset">Reset view</button>
     </nav>
     <footer>
-      <div class="keys">
+      <div class="legend">
         Relative density
-        <div id="scores"></div>
+        <div id="scale">
+          <div id="bar"></div>
+          <div id="ticks">
+            <span>0</span><span>0.25</span><span>0.50</span><span>0.75</span
+            ><span>1</span>
+          </div>
+        </div>
       </div>
       <span>Drag to orbit · Scroll to zoom</span
       ><a href="../">Project page ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </html>

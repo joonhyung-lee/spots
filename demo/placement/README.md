@@ -6,9 +6,10 @@
 Select **1**, **4** or **8** trials and press **Simulate**. Drag the timeline
 to inspect contact. **Fill** adjusts opacity and **Map** toggles the density overlay.
 Click a score to isolate a trial. Click it again to show all trials.
-Thicker strokes indicate higher relative density. Orange starts at 0.95,
-blue at 0.50, and gray marks lower values. Scores are relative to the
-highest clear release in each scene, not probabilities of success.
+The colorbar and labels show release density relative to the highest clear
+release in each scene. The score stays with the object as it falls. It does
+not estimate the probability of a stable landing. Hover for more precision.
+**Fill** sets the maximum opacity. Low scores retain at least 30% of that level.
 The camera supports orbit, pan and zoom.
 
 The browser runs MuJoCo 3.11.0 in WebAssembly workers for 2.4 simulated
