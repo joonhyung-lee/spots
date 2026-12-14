@@ -56,14 +56,20 @@ const previews = names.map((name, i) => {
   image.alt = "";
   image.loading = "lazy";
   image.src = "./gallery/" + i + ".gif";
-  button.append(image, name);
+  const caption = document.createElement("span");
+  caption.textContent = name;
+  button.title = name;
+  button.setAttribute("aria-label", name);
+  button.append(image, caption);
   button.onclick = () => {
     $("scene").value = i;
     simulate(true);
-    if ((window.frameElement ?? $("stage")).getBoundingClientRect().top < 0)
+    if (matchMedia("(max-width: 959px)").matches)
       $("stage").scrollIntoView({ block: "start" });
   };
-  $("gallery").append(button);
+  const group = i < 3 ? 0 : i < 9 ? 1 : 2;
+  const nextHeading = $("gallery").querySelectorAll("h3")[group + 1];
+  $("gallery").insertBefore(button, nextHeading ?? null);
   return button;
 });
 const workers = Array.from(
