@@ -18,7 +18,7 @@
         sans-serif;
     }
     main {
-      width: min(1180px, 94%);
+      width: min(1440px, 96%);
       margin: auto;
     }
     header,
@@ -331,15 +331,52 @@
       color: #195655;
       border-color: #c2d3d3;
     }
+    main {
+      display: grid;
+      grid-template-columns: 26% minmax(0, 1fr);
+      column-gap: clamp(18px, 2.5vw, 40px);
+    }
+    footer {
+      grid-column: 1/-1;
+    }
+    h2 {
+      margin: 0 0 22px;
+      font: 600 30px/1.25 system-ui;
+      text-align: center;
+      letter-spacing: -0.035em;
+      color: #363636;
+    }
     #gallery {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 12px;
-      padding: 4px 0 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      background: #f5f8f8;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    #gallery h3 {
+      grid-column: 1/-1;
+      margin: 12px 0 2px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    #gallery h3:first-child {
+      margin-top: 0;
+    }
+    #gallery span {
+      display: none;
+    }
+    @media (min-width: 960px) {
+      .embedded #stage {
+        height: clamp(400px, 40vw, 555px);
+      }
+      header {
+        padding: 0 0 14px;
+      }
     }
     #gallery button {
       min-width: 0;
-      padding: 0 0 8px;
+      padding: 0;
       overflow: hidden;
       font-size: 12px;
       color: #344d51;
@@ -352,7 +389,7 @@
       display: block;
       width: 100%;
       aspect-ratio: 384 / 312;
-      margin-bottom: 6px;
+      margin: 0;
     }
     #gallery button:hover {
       border-color: #629e99;
@@ -363,8 +400,36 @@
       outline: 2px solid #117771;
       outline-offset: -2px;
     }
-    @media (max-width: 815px) {
+    @media (max-width: 959px) {
+      main {
+        display: flex;
+        flex-direction: column;
+      }
+      .sidebar {
+        order: 1;
+        min-width: 0;
+      }
+      footer {
+        order: 2;
+      }
+      h2 {
+        font-size: 24px;
+        margin-bottom: 14px;
+      }
+      .sidebar h2 {
+        font-size: 19px;
+        margin: 8px 0;
+      }
+      #gallery h3 {
+        display: none;
+      }
+      #gallery span {
+        display: block;
+        margin: 6px 0;
+      }
+
       #gallery {
+        padding: 8px;
         grid-template-columns: none;
         grid-auto-flow: column;
         grid-auto-columns: max(124px, 28%);
@@ -373,6 +438,8 @@
         gap: 8px;
         scrollbar-width: thin;
       }
+    }
+    @media (max-width: 1180px) {
       .legend {
         order: 5;
         width: min(100%, 400px);
@@ -462,98 +529,108 @@
     }
   </style>
   <main>
-    <header>
-      <select id="scene" aria-label="Scene"></select
-      ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
-    </header>
-    <div id="stage">
-      <div id="scores"></div>
-      <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
-    </div>
-    <div class="player" role="group" aria-label="Simulation playback">
-      <button id="run" disabled data-mode="play">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path class="play" d="M6 3l15 9-15 9z" />
-          <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
-          <path
-            class="replay"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"
-          /></svg
-        ><span id="action">Play</span>
-      </button>
-      <button
-        id="start"
-        disabled
-        aria-label="Back to start"
-        title="Back to start"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 4h3v16H4zm16 0L8 12l12 8z" />
-        </svg>
-      </button>
-      <div class="track">
-        <input
-          type="range"
-          id="time"
-          min="0"
-          max="200"
-          value="200"
-          aria-label="Simulation time"
+    <section class="sidebar">
+      <h2>Gallery</h2>
+      <div id="gallery" aria-label="Scene previews">
+        <h3>Dish rack</h3>
+        <h3>Bookshelf</h3>
+        <h3>Daily</h3>
+      </div>
+    </section>
+    <section class="demo">
+      <h2>Interactive Demo</h2>
+      <header>
+        <select id="scene" aria-label="Scene"></select
+        ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
+      </header>
+      <div id="stage">
+        <div id="scores"></div>
+        <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
+      </div>
+      <div class="player" role="group" aria-label="Simulation playback">
+        <button id="run" disabled data-mode="play">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play" d="M6 3l15 9-15 9z" />
+            <path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+            <path
+              class="replay"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"
+            /></svg
+          ><span id="action">Play</span>
+        </button>
+        <button
+          id="start"
           disabled
-        />
-      </div>
-      <span class="clock"
-        ><output id="elapsed">2.40</output
-        ><span class="total"> / 2.40 s</span></span
-      >
-      <select id="speed" aria-label="Playback speed" title="Playback speed">
-        <option value=".25">0.25×</option>
-        <option value=".5" selected>0.5×</option>
-        <option value="1">1×</option>
-        <option value="2">2×</option>
-      </select>
-    </div>
-    <nav aria-label="View controls">
-      <label title="Independent placements of the same object"
-        >Objects<select id="count">
-          <option>1</option>
-          <option>4</option>
-          <option selected>8</option>
-        </select></label
-      >
-      <label
-        >Opacity<input
-          id="fill"
-          type="range"
-          min="0"
-          max="100"
-          value="35"
-        /><output id="pct" for="fill">35%</output></label
-      >
-      <label>Map<input type="checkbox" id="density" checked /></label>
-      <div
-        class="legend"
-        title="Release density relative to the highest clear placement"
-      >
-        Relative density
-        <div id="bar"></div>
-        <div id="ticks">
-          <span>0</span><span>0.25</span><span>0.50</span><span>0.75</span
-          ><span>1</span>
+          aria-label="Back to start"
+          title="Back to start"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h3v16H4zm16 0L8 12l12 8z" />
+          </svg>
+        </button>
+        <div class="track">
+          <input
+            type="range"
+            id="time"
+            min="0"
+            max="200"
+            value="200"
+            aria-label="Simulation time"
+            disabled
+          />
         </div>
+        <span class="clock"
+          ><output id="elapsed">2.40</output
+          ><span class="total"> / 2.40 s</span></span
+        >
+        <select id="speed" aria-label="Playback speed" title="Playback speed">
+          <option value=".25">0.25×</option>
+          <option value=".5" selected>0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
       </div>
-      <button id="reset">Reset view</button>
-    </nav>
-    <section id="gallery" aria-label="Scene previews"></section>
+      <nav aria-label="View controls">
+        <label title="Independent placements of the same object"
+          >Objects<select id="count">
+            <option>1</option>
+            <option>4</option>
+            <option selected>8</option>
+          </select></label
+        >
+        <label
+          >Opacity<input
+            id="fill"
+            type="range"
+            min="0"
+            max="100"
+            value="35"
+          /><output id="pct" for="fill">35%</output></label
+        >
+        <label>Map<input type="checkbox" id="density" checked /></label>
+        <div
+          class="legend"
+          title="Release density relative to the highest clear placement"
+        >
+          Relative density
+          <div id="bar"></div>
+          <div id="ticks">
+            <span>0</span><span>0.25</span><span>0.50</span><span>0.75</span
+            ><span>1</span>
+          </div>
+        </div>
+        <button id="reset">Reset view</button>
+      </nav>
+    </section>
     <footer>
       <span>Drag to orbit · Scroll to zoom</span
       ><a href="../">Project page ↗</a>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </html>
