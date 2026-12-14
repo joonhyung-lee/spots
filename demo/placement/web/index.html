@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>SPOTS · Placement lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #162e32;
+      background: #fafbfb;
+      font:
+        15px system-ui,
+        sans-serif;
+    }
+    main {
+      width: min(1180px, 94%);
+      margin: auto;
+    }
+    header,
+    nav,
+    footer,
+    label,
+    .keys {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    header {
+      padding: 24px 0;
+    }
+    strong {
+      font-size: 22px;
+      letter-spacing: 0.065em;
+    }
+    a {
+      color: #166768;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      cursor: pointer;
+      accent-color: #126865;
+    }
+    select,
+    button {
+      border: 1px solid #cfdbda;
+      border-radius: 7px;
+      padding: 9px 14px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      background: #106562;
+      color: white;
+      border-color: #106562;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: progress;
+    }
+    #stage {
+      height: clamp(340px, 64vh, 790px);
+      background: white;
+      position: relative;
+      border: 1px solid #dbe4e4;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    aside {
+      position: absolute;
+      top: 18px;
+      left: 20px;
+      pointer-events: none;
+      color: #305152;
+    }
+    #state {
+      background: #ffffffeb;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+    nav {
+      padding: 18px 0;
+      gap: 22px;
+    }
+    label {
+      gap: 8px;
+    }
+    input {
+      width: 100px;
+    }
+    #time {
+      flex: 1;
+      min-width: 120px;
+    }
+    footer {
+      font-size: 14px;
+      color: #486166;
+      border-top: 1px solid #dae4e3;
+      padding: 15px 0;
+    }
+    i {
+      width: 65px;
+      height: 9px;
+      background: linear-gradient(90deg, #a3d9d6, #00435a);
+      border-radius: 3px;
+    }
+    #reset {
+      background: white;
+      color: #195655;
+      border-color: #c2d3d3;
+    }
+    small {
+      font-size: 14px;
+      color: #587273;
+    }
+    @media (max-width: 720px) {
+      header,
+      nav,
+      footer {
+        gap: 10px;
+        padding: 12px 0;
+      }
+      #stage {
+        height: 50vh;
+      }
+      label {
+        font-size: 14px;
+      }
+      header small {
+        display: none;
+      }
+      #time {
+        flex-basis: 100%;
+      }
+      input {
+        width: 76px;
+      }
+      aside {
+        left: 6px;
+        top: 6px;
+      }
+      a {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="keys"><strong>SPOTS</strong><small>Placement lab</small></div>
+      <select id="scene" aria-label="Scene"></select
+      ><a href="https://github.com/joonhyung-lee/spots">GitHub ↗</a>
+    </header>
+    <div id="stage">
+      <aside><span id="state" role="status">Loading MuJoCo…</span></aside>
+    </div>
+    <nav>
+      <button id="run" disabled>Simulate</button
+      ><input
+        type="range"
+        id="time"
+        min="0"
+        max="200"
+        value="200"
+        aria-label="Trajectory frame"
+      />
+      <label
+        >Trials<select id="count">
+          <option>1</option>
+          <option>4</option>
+          <option selected>8</option>
+        </select></label
+      >
+      <label
+        >Fill<input id="fill" type="range" min="0" max="100" value="35"
+      /></label>
+      <label>Density<input type="checkbox" id="density" checked /></label>
+      <button id="reset">Reset view</button>
+    </nav>
+    <footer>
+      <div class="keys"><i></i>Dark outlines show higher release density</div>
+      <span>Drag to orbit · Scroll to zoom</span
+      ><a href="../">Project page ↗</a>
+    </footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</html>

@@ -1,0 +1,194 @@
+"""Build the browser assets from the same settled presets as the desktop viewer."""
+
+import json
+import sys
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import mujoco as mj
+import numpy as np
+import trimesh
+from mjviser.conversions import merge_geoms
+from PIL import Image
+from scipy.spatial import ConvexHull
+
+from .parallel import releases
+from .simulation import DROPS, Placement
+from .viewer import density, load_scene, project
+
+
+def numbers(v):
+    return " ".join(f"{x:.10g}" for x in v)
+
+
+def collision(m, asset, parent, g):
+    geom = m.geom(g)
+    kind = mj.mjtGeom(int(geom.type[0])).name.removeprefix("mjGEOM_").lower()
+    props = {
+        k: numbers(getattr(geom, k))
+        for k in (
+            "pos",
+            "quat",
+            "friction",
+            "solref",
+            "solimp",
+            "contype",
+            "conaffinity",
+            "condim",
+            "margin",
+            "gap",
+            "priority",
+            "solmix",
+        )
+    }
+    if kind == "mesh":
+        # MuJoCo uses the convex hull of each collision component.
+        idx = int(geom.dataid[0])
+        label = f"m{idx}"
+        if asset.find(f"./mesh[@name='{label}']") is None:
+            start = m.mesh_vertadr[idx]
+            vertices = m.mesh_vert[start : start + m.mesh_vertnum[idx]].astype(float)
+            ET.SubElement(
+                asset,
+                "mesh",
+                name=label,
+                vertex=numbers(vertices[ConvexHull(vertices).vertices].ravel()),
+            )
+        props["mesh"] = label
+    else:
+        props["size"] = numbers(geom.size)
+    ET.SubElement(parent, "geom", type=kind, **props)
+
+
+def export(folder, index, name):
+    m, d, xyz, span = load_scene(name)
+    sim = Placement(name, m, d)
+    layers, order, evaluate = density(xyz, span, "Revised")
+    pts, values = releases(sim, xyz, order, 8, evaluate)
+    root = ET.Element("mujoco")
+    ET.SubElement(
+        root, "option", timestep=str(m.opt.timestep), gravity=numbers(m.opt.gravity)
+    )
+    asset = ET.SubElement(root, "asset")
+    world = ET.SubElement(root, "worldbody")
+    scene = trimesh.Scene()
+    data = sim.base
+    mj.mj_forward(m, data)
+    # The arm does not manipulate the object during a free release.
+    arm = {m.body("base").id}
+    for i, parent in enumerate(m.body_parentid):
+        if parent in arm:
+            arm.add(i)
+    shapes = {}
+    ids = [sim.body] + [i for i in range(1, m.nbody) if i != sim.body and i not in arm]
+    for i in ids:
+        body = m.body(i)
+        target = i == sim.body
+        if not target and (
+            data.xpos[i, 2] < -0.1 or np.max(abs(data.xpos[i, :2])) > 1.4
+        ):
+            continue
+        geoms = np.flatnonzero(m.geom_bodyid == i)
+        visual = [int(g) for g in geoms if m.geom_rgba[g, 3] > 0]
+        physical = [int(g) for g in geoms if m.geom_contype[g] or m.geom_conaffinity[g]]
+        if not physical and not visual:
+            continue
+        pos = pts[0] + [0, 0, sim.lift] if target else data.xpos[i]
+        quat = sim.quat if target else data.xquat[i]
+        node = ET.SubElement(
+            world, "body", name=f"b{i}", pos=numbers(pos), quat=numbers(quat)
+        )
+        if body.jntnum[0] and m.jnt_type[body.jntadr[0]] == mj.mjtJoint.mjJNT_FREE:
+            ET.SubElement(node, "freejoint")
+            ET.SubElement(
+                node,
+                "inertial",
+                mass=numbers(body.mass),
+                pos=numbers(body.ipos),
+                quat=numbers(body.iquat),
+                diaginertia=numbers(body.inertia),
+            )
+        for g in physical:
+            collision(m, asset, node, g)
+        if not visual:
+            continue
+        key = tuple(
+            (
+                int(m.geom_dataid[g]),
+                int(m.geom_matid[g]),
+                tuple(m.geom_size[g]),
+                tuple(m.geom_pos[g]),
+                tuple(m.geom_quat[g]),
+                tuple(m.geom_rgba[g]),
+            )
+            for g in visual
+        )
+        if key not in shapes:
+            mesh = merge_geoms(m, visual)
+            if target:
+                hull = mesh.convex_hull
+                outline = {
+                    "vertices": hull.vertices.round(6).tolist(),
+                    "edges": np.column_stack(
+                        (hull.face_adjacency, hull.face_adjacency_edges)
+                    ).tolist(),
+                    "planes": np.column_stack(
+                        (
+                            hull.face_normals,
+                            (hull.face_normals * hull.triangles_center).sum(axis=1),
+                        )
+                    )
+                    .round(7)
+                    .tolist(),
+                }
+            mat = getattr(mesh.visual, "material", None)
+            if getattr(mat, "baseColorTexture", None) is not None:
+                mat.baseColorTexture.thumbnail((512, 512))
+            label = f"mesh{i}"
+            scene.geometry[label] = mesh
+            shapes[key] = label
+        transform = np.eye(4)
+        if not target:
+            transform[:3, :3] = data.xmat[i].reshape(3, 3)
+            transform[:3, 3] = pos
+        scene.graph.update(
+            frame_to="target" if target else f"b{i}",
+            matrix=transform,
+            geometry=shapes[key],
+        )
+    xml = ET.tostring(root, encoding="unicode")
+    check = mj.MjModel.from_xml_string(xml)
+    assert check.body(1).name == f"b{sim.body}" and check.jnt_qposadr[0] == 0
+    (folder / f"{index}.xml").write_text(xml)
+    scene.export(str(folder / f"{index}.glb"))
+    maps = []
+    for j, (center, size, rgba, _) in enumerate(project(name, layers)):
+        Image.fromarray(rgba).save(folder / f"{index}-{j}.png")
+        maps.append([list(center), size.tolist()])
+    result = {
+        "outline": outline,
+        "name": name,
+        "poses": pts.tolist(),
+        "scores": values.tolist(),
+        "lift": sim.lift,
+        "maps": maps,
+        "lo": xyz.min(0).tolist(),
+        "hi": xyz.max(0).tolist(),
+    }
+    (folder / f"{index}.json").write_text(json.dumps(result))
+    print(
+        index,
+        name,
+        check.ngeom,
+        len(xml),
+        (folder / f"{index}.glb").stat().st_size,
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    folder = Path(sys.argv[1])
+    folder.mkdir(parents=True, exist_ok=True)
+    for i, name in enumerate(DROPS):
+        if not sys.argv[2:] or str(i) in sys.argv[2:]:
+            export(folder, i, name)

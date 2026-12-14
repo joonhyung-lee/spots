@@ -1,3 +1,36 @@
+## [Try SPOTS in your browser ↗](https://joonhyung-lee.github.io/spots/demo/)
+
+We refactored the placement scoring code and added an interactive **MuJoCo** demo. Choose a scene and press **Simulate** to test up to eight placements at once. No installation or API key is required.
+
+Each translucent object shows an independent trial. Darker outlines indicate higher placement density at release. Click any preview to open that scene.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=0"><img src="demo/placement/gallery/0.gif" alt="Simulated placements in White rack" width="100%"><br>White rack</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=1"><img src="demo/placement/gallery/1.gif" alt="Simulated placements in Black rack" width="100%"><br>Black rack</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=2"><img src="demo/placement/gallery/2.gif" alt="Simulated placements in Small rack" width="100%"><br>Small rack</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=3"><img src="demo/placement/gallery/3.gif" alt="Simulated placements in Bookshelf" width="100%"><br>Bookshelf</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=4"><img src="demo/placement/gallery/4.gif" alt="Simulated placements in Dense bookshelf" width="100%"><br>Dense bookshelf</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=5"><img src="demo/placement/gallery/5.gif" alt="Simulated placements in Small bookshelf" width="100%"><br>Small bookshelf</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=6"><img src="demo/placement/gallery/6.gif" alt="Simulated placements in Books by genre" width="100%"><br>Books by genre</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=7"><img src="demo/placement/gallery/7.gif" alt="Simulated placements in Books and glass" width="100%"><br>Books and glass</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=8"><img src="demo/placement/gallery/8.gif" alt="Simulated placements in Category shelf" width="100%"><br>Category shelf</a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=9"><img src="demo/placement/gallery/9.gif" alt="Simulated placements in Category trays" width="100%"><br>Category trays</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=10"><img src="demo/placement/gallery/10.gif" alt="Simulated placements in Fruit" width="100%"><br>Fruit</a></td>
+    <td align="center" width="33%"><a href="https://joonhyung-lee.github.io/spots/demo/?scene=11"><img src="demo/placement/gallery/11.gif" alt="Simulated placements in Can and trays" width="100%"><br>Can and trays</a></td>
+  </tr>
+</table>
+
+The browser simulates free releases from recorded candidates and local variants. It uses precomputed density maps and runs physics on your device. [How it works and what the demo covers](demo/placement/README.md)
+
+---
+
 <div align="center">
 
 <h1 align="center">SPOTS: Stable Placement of Objects with Reasoning in Semi-Autonomous Teleoperation Systems</h1>
@@ -18,7 +51,7 @@ Pick-and-place is one of the fundamental tasks in robotics research. However, th
 ## News
 
 We are happy to announce that **SPOTS** has been accepted to **ICRA2024**! 😆🎉🎉
-Codes will be uploaded soon.
+[Run the placement demo in your browser](https://joonhyung-lee.github.io/spots/demo/).
 
 ## Overview
 
@@ -27,6 +60,14 @@ Official Implementation of the paper ***SPOTS: Stable Placement of Objects with 
 ![fig_overview](https://github.com/joonhyung-lee/spots/raw/github-page/assets/images/fig_overview.png)
 
 # Simulation
+
+### Placement density in 3D
+
+Open [the comparison](demo/placement/index.html) locally or run
+`python -m demo.placement.viewer` for an interactive mjlab + Viser view.
+See [viewer setup and data sources](demo/placement/README.md) for the separate viewer environment.
+
+[![Placement density over the white rack](demo/placement/renders/Focus-map.webp)](demo/placement/README.md)
 
 ### Dish Rack Scene
 <p float="left">

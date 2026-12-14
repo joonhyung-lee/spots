@@ -1,0 +1,291 @@
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const $ = (id) => document.getElementById(id);
+const scene = new T.Scene(),
+  camera = new T.PerspectiveCamera(40, 1, 0.01, 12),
+  renderer = new T.WebGLRenderer({
+    antialias: true,
+    preserveDrawingBuffer: true,
+  });
+scene.background = new T.Color(0xf7f9fa);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+$("stage").prepend(renderer.domElement);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.minDistance = 0.22;
+controls.maxDistance = 4;
+const light = new T.DirectionalLight(0xfff8f0, 1.85);
+light.position.set(-0.5, -1, 3);
+light.target.position.set(0.84, 0.1, 0.8);
+light.castShadow = true;
+Object.assign(light.shadow.camera, {
+  left: -1.25,
+  right: 1.25,
+  bottom: -1.25,
+  top: 1.25,
+  near: 0.1,
+  far: 6,
+});
+light.shadow.mapSize.set(1024, 1024);
+light.shadow.normalBias = 0.002;
+scene.add(light, light.target, new T.HemisphereLight(0xffffff, 0xe3edf3, 1.58));
+const names = [
+  "White rack",
+  "Black rack",
+  "Small rack",
+  "Bookshelf",
+  "Dense bookshelf",
+  "Small bookshelf",
+  "Books by genre",
+  "Books and glass",
+  "Category shelf",
+  "Category trays",
+  "Fruit",
+  "Can and trays",
+];
+names.forEach((n, i) => $("scene").add(new Option(n, i)));
+const workers = Array.from(
+  { length: Math.min(4, navigator.hardwareConcurrency || 2) },
+  () => new Worker("./physics.js", { type: "module" }),
+);
+let world,
+  config,
+  index,
+  paths = [],
+  targets = [],
+  maps = [],
+  animation;
+const loadTexture = new T.TextureLoader();
+function render() {
+  for (const mesh of targets) {
+    if (!mesh.visible) continue;
+    const { edges, planes } = config.outline,
+      eye = mesh.worldToLocal(camera.position.clone());
+    const front = planes.map(
+      ([x, y, z, d]) => eye.x * x + eye.y * y + eye.z * z > d,
+    );
+    const geometry = mesh.children[0].geometry,
+      indices = geometry.index;
+    let n = 0;
+    for (const [a, b, i, j] of edges)
+      if (front[a] !== front[b]) {
+        indices.array[n++] = i;
+        indices.array[n++] = j;
+      }
+    geometry.setDrawRange(0, n);
+    indices.needsUpdate = true;
+  }
+  renderer.render(scene, camera);
+}
+controls.addEventListener("change", render);
+new ResizeObserver(() => {
+  const { clientWidth: w, clientHeight: h } = $("stage");
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = (2 * Math.atan(0.36 / Math.min(1, w / h)) * 180) / Math.PI;
+  camera.updateProjectionMatrix();
+  render();
+}).observe($("stage"));
+function focus() {
+  if (!config) return;
+  const mid = config.lo.map((x, i) => (x + config.hi[i]) / 2);
+  let offset;
+  if (index < 3) {
+    mid[2] = index === 2 ? 0.875 : 0.955;
+    offset = [
+      [0.31, -0.44, 0.84],
+      [0.53, 0.4, 0.8],
+      [0.39, -0.14, 0.7],
+    ][index];
+  } else if (index <= 8) {
+    mid[2] = [1.09, 1.09, 1.0, 1.09, 0.99, 1][index - 3];
+    offset = index === 8 ? [-1.6, -0.52, 0.8] : [-1.24, -0.35, 0.52];
+  } else {
+    mid[2] = 0.82;
+    offset = [0.55, -0.81, 1.4];
+  }
+  controls.target.set(...mid);
+  camera.position.copy(controls.target).add(new T.Vector3(...offset));
+  controls.update();
+  render();
+}
+function draw(k) {
+  $("time").value = k;
+  targets.forEach((mesh, i) => {
+    mesh.visible = i < paths.length;
+    if (!mesh.visible) return;
+    const [x, y, z, w, a, b, c] = paths[i][k];
+    mesh.position.set(x, y, z);
+    mesh.quaternion.set(a, b, c, w);
+  });
+  render();
+}
+function play() {
+  const start = performance.now();
+  function tick(t) {
+    const elapsed = Math.max(0, t - start) / 1000;
+    const frame = Math.min(
+      200,
+      Math.floor((elapsed < 1.2 ? elapsed / 3 : elapsed - 0.8) / 0.012),
+    );
+    draw(frame);
+    if (frame < 200) animation = requestAnimationFrame(tick);
+    else
+      $("state").textContent =
+        "2.4 s · " + paths.length + (paths.length === 1 ? " trial" : " trials");
+  }
+  animation = requestAnimationFrame(tick);
+}
+function busy(flag) {
+  for (const id of ["run", "scene", "count", "time"]) $(id).disabled = flag;
+}
+function dispose() {
+  if (!world) return;
+  scene.remove(world);
+  world.traverse((obj) => {
+    obj.geometry?.dispose();
+    obj.material?.map?.dispose();
+    obj.material?.dispose();
+  });
+}
+async function load() {
+  index = +$("scene").value;
+  const url = "./data/" + index;
+  const [res, glb] = await Promise.all([
+    fetch(url + ".json"),
+    new GLTFLoader().loadAsync(url + ".glb"),
+  ]);
+  config = await res.json();
+  dispose();
+  world = glb.scene;
+  scene.add(world);
+  world.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = o.receiveShadow = true;
+      o.material.metalness = 0;
+    }
+  });
+  const original = world.getObjectByName("target");
+  original.removeFromParent();
+  if (!original.geometry.attributes.normal)
+    original.geometry.computeVertexNormals();
+  targets = config.scores.map(() => {
+    const item = original.clone();
+    item.material = original.material.clone();
+    Object.assign(item.material, {
+      transparent: true,
+      depthWrite: false,
+      opacity: +$("fill").value / 100,
+      side: T.FrontSide,
+    });
+    item.castShadow = false;
+    const edgeGeometry = new T.BufferGeometry();
+    edgeGeometry.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(config.outline.vertices.flat(), 3),
+    );
+    edgeGeometry.setIndex(
+      new T.Uint32BufferAttribute(
+        new Uint32Array(config.outline.edges.length * 2),
+        1,
+      ),
+    );
+    const rim = new T.LineSegments(
+      edgeGeometry,
+      new T.LineBasicMaterial({ transparent: true, depthWrite: false }),
+    );
+    rim.renderOrder = 2;
+    item.add(rim);
+    world.add(item);
+    return item;
+  });
+  maps = await Promise.all(
+    config.maps.map(async ([pos, size], j) => {
+      const texture = await loadTexture.loadAsync(url + "-" + j + ".png");
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.flipY = false;
+      const plane = new T.Mesh(
+        new T.PlaneGeometry(...size),
+        new T.MeshBasicMaterial({
+          map: texture,
+          transparent: true,
+          opacity: 0.48,
+          depthWrite: false,
+          side: T.DoubleSide,
+        }),
+      );
+      plane.position.set(...pos);
+      plane.visible = $("density").checked;
+      world.add(plane);
+      return plane;
+    }),
+  );
+  focus();
+}
+async function simulate(change, animate) {
+  cancelAnimationFrame(animation);
+  busy(true);
+  $("state").textContent = change ? "Loading scene…" : "Simulating…";
+  try {
+    if (change) await load();
+    const count = Math.min(config.poses.length, +$("count").value);
+    const poses = Array.from({ length: count }, (_, i) => {
+      const id = Math.round(
+        (i * (config.poses.length - 1)) / Math.max(1, count - 1),
+      );
+      targets[i].children[0].material.color
+        .set(0x72babb)
+        .lerp(new T.Color(0x003547), config.scores[id]);
+      return config.poses[id];
+    });
+    const chunk = Math.ceil(count / workers.length);
+    paths = (
+      await Promise.all(
+        workers.slice(0, Math.ceil(count / chunk)).map(
+          (worker, i) =>
+            new Promise((resolve, reject) => {
+              worker.onmessage = ({ data }) =>
+                data.error ? reject(Error(data.error)) : resolve(data.paths);
+              worker.onerror = (e) => reject(Error(e.message));
+              worker.postMessage({
+                index,
+                poses: poses.slice(i * chunk, i * chunk + chunk),
+                lift: config.lift,
+              });
+            }),
+        ),
+      )
+    ).flat();
+    $("state").textContent =
+      config.name + " · " + count + (count === 1 ? " trial" : " trials");
+    if (animate) play();
+    else draw(200);
+  } catch (err) {
+    $("state").textContent = "Unable to load simulation. Reload to retry.";
+    console.error(err);
+  } finally {
+    busy(false);
+  }
+}
+$("scene").onchange = () => simulate(true, false);
+$("count").onchange = () => simulate(false, false);
+$("run").onclick = () => simulate(false, true);
+$("time").oninput = () => {
+  cancelAnimationFrame(animation);
+  draw(+$("time").value);
+};
+$("reset").onclick = focus;
+$("fill").oninput = () => {
+  targets.forEach((m) => (m.material.opacity = +$("fill").value / 100));
+  render();
+};
+$("density").onchange = () => {
+  maps.forEach((m) => (m.visible = $("density").checked));
+  render();
+};
+const initial = Number(new URLSearchParams(location.search).get("scene"));
+if (names[initial]) $("scene").value = initial;
+simulate(true, false);

@@ -1,0 +1,96 @@
+"""Exercise all twelve browser simulations and capture the README previews."""
+
+import base64
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from playwright.sync_api import sync_playwright
+
+OUT = Path(__file__).resolve().parents[1] / "gallery"
+FRAMES = [
+    *range(11),
+    *range(12, 30, 2),
+    31,
+    34,
+    38,
+    42,
+    47,
+    53,
+    61,
+    70,
+    82,
+    95,
+    110,
+    130,
+    150,
+    175,
+    200,
+]
+
+
+def capture(page, index):
+    if index:
+        page.select_option("#scene", str(index))
+    page.wait_for_function("!document.querySelector('#run').disabled")
+    page.click("#run")
+    page.wait_for_function("!document.querySelector('#run').disabled")
+    status = page.locator("#state").inner_text()
+    assert "8 trials" in status, status
+    with TemporaryDirectory() as tmp:
+        for number, frame in enumerate(FRAMES):
+            pixel_data = page.evaluate(
+                """k => {
+                const slider = document.getElementById("time");
+                slider.value = k;
+                slider.dispatchEvent(new Event("input"));
+                return document.querySelector("canvas").toDataURL().split(",")[1];
+            }""",
+                frame,
+            )
+            Path(tmp, f"{number:03d}.png").write_bytes(base64.b64decode(pixel_data))
+        assert (
+            Path(tmp, "000.png").read_bytes()
+            != Path(tmp, f"{len(FRAMES) - 1:03d}.png").read_bytes()
+        )
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-framerate",
+                "14",
+                "-i",
+                f"{tmp}/%03d.png",
+                "-vf",
+                "scale=384:312:flags=lanczos,split[a][b];[a]palettegen=max_colors=164[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+                "-loop",
+                "0",
+                "-final_delay",
+                "105",
+                str(OUT / f"{index}.gif"),
+            ],
+            check=True,
+        )
+    print(status, flush=True)
+
+
+if __name__ == "__main__":
+    OUT.mkdir(exist_ok=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            channel="chrome", args=["--enable-unsafe-swiftshader"]
+        )
+        page = browser.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(sys.argv[1])
+        page.add_style_tag(content="#stage{width:480px;height:390px;min-height:0}")
+        page.wait_for_function("!document.querySelector('#run').disabled")
+        assert page.locator("#scene option").count() == 12
+        for i in range(12):
+            capture(page, i)
+            assert not errors, errors
+        browser.close()

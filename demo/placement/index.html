@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPOTS · Placement density</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#182a31;font:15px Inter,"Helvetica Neue",Arial,sans-serif}
+main{width:min(1320px,94%);margin:clamp(20px,4vh,46px) auto}
+header,nav,footer,.group,figcaption,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,figcaption,.controls{justify-content:space-between}
+header{border-bottom:1px solid #d7e0e1;padding-bottom:19px}
+h1{margin:0;font-size:clamp(23px,2.3vw,32px);letter-spacing:-.04em;font-weight:600}
+.eyebrow{color:#086c70;font:700 13px 'Courier New',monospace;letter-spacing:.13em;margin-bottom:6px}
+button,a,select{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button,select,.link{background:white;border:1px solid #cfdbdd;border-radius:6px;padding:8px 13px}
+button:hover,select:hover,.link:hover{border-color:#177779}
+button[aria-pressed=true],.live{background:#105d62;color:white;border-color:#105d62}
+.group{gap:5px}.controls{padding:20px 0}nav{gap:24px}
+.caption,footer,.hint{color:#51656e;font-size:14px}
+.caption{margin-right:5px}
+#seed button{font:600 15px 'Courier New',monospace;width:34px;padding:7px 0}
+[hidden]{display:none!important}
+input{accent-color:#0b7477;width:128px}output,figcaption span{font:600 15px 'Courier New',monospace;color:#405b66}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0}figcaption{font-size:18px;font-weight:600;padding:6px 0 12px;letter-spacing:-.02em}
+.layers{position:relative;aspect-ratio:113/87;border:1px solid #dae1e3;overflow:hidden}
+img{position:absolute;width:100%;height:100%;inset:0;display:block}
+.over{opacity:var(--opacity,.8)}
+footer{padding:15px 0 10px;line-height:1.6}.legend{display:flex;gap:20px;align-items:center}
+.legend span{display:flex;align-items:center;gap:7px}
+i{height:10px;width:64px;background:linear-gradient(90deg,#e1f8f8,#14c1c7,#004c63)}
+b{width:9px;height:9px;border-radius:50%;background:#193b4b}
+.best{background:white;border:4px solid #d54b30;width:13px;height:13px}
+.hint{font-size:13px;line-height:1.5}
+@media(max-width:800px){section{grid-template-columns:1fr}header{gap:18px}.controls,nav{gap:12px}.controls{padding:14px 0}button,select,.link{font-size:14px;padding:8px 10px}main{width:92%}.legend{gap:14px}figcaption{font-size:16px}header nav{gap:8px}}
+</style>
+<main>
+<header><div><div class="eyebrow">SPOTS &nbsp; / &nbsp; MJLAB + VISER</div><h1>Placement density</h1></div>
+<nav><select aria-label="Scene" id="scene"></select><a class="link live" href="http://127.0.0.1:8791/" target="_blank" rel="noopener">Live 3D · Simulate ↗</a></nav></header>
+<div class="controls"><div id="mode" class="group"></div>
+<nav id="compare"><div class="group" id="views"></div><div class="group" id="seed"><span class="caption">Seed</span></div></nav>
+<label class="group"><span class="caption">Opacity</span><input id="alpha" type="range" min="0" max="100" value="80"><output for="alpha">80%</output></label>
+</div>
+<section>
+<figure><figcaption><strong>Original</strong><span></span></figcaption><div class="layers"><img alt="MuJoCo scene"><img class="over" alt="Original density"></div></figure>
+<figure><figcaption><strong>Revised</strong><span></span></figcaption><div class="layers"><img alt="MuJoCo scene"><img class="over" alt="Revised density"></div></figure>
+</section>
+<footer><div class="legend"><span><i></i>Relative density</span><span><b></b>Top 10</span><span><b class="best"></b>Top 1</span></div><span id="note"></span></footer>
+<div class="hint" lang="ko">Live 3D에서 Simulate를 누르면 여러 후보가 동시에 움직입니다. 윤곽선이 진할수록 놓기 전 위치의 상대 밀도가 높습니다.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['White rack','Black rack','Small rack','Bookshelf','Dense bookshelf','Small bookshelf','Books by genre','Books and glass','Category shelf','Category trays','Fruit','Can and trays'];
+names.forEach(name=>$('scene').add(new Option(name,name)));
+let view='Focus',seed=0,parallel=true;
+function group(id,values,change){
+ const parent=$(id);
+ values.forEach((value,i)=>{
+  const button=document.createElement('button');button.textContent=value;button.setAttribute('aria-pressed',i===0);
+  button.onclick=()=>{parent.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===button));change(value);draw()};
+  parent.append(button)
+ })
+}
+group('mode',['Parallel','Density'],v=>parallel=v==='Parallel');
+group('views',['Focus','Top','Wide'],v=>view=v);
+group('seed',[0,1,2,3,4],i=>seed=i);
+function draw(){
+ const id=$('scene').selectedIndex, white=id===0, prefix=white?view:'scene'+(id-1);
+ $('compare').hidden=parallel||!white;
+ $('alpha').parentElement.hidden=parallel;
+ document.querySelectorAll('.legend span').forEach((el,i)=>el.hidden=parallel&&i>0);
+ if(parallel){
+   $('note').textContent=id===5?'Local offsets':'';
+   document.querySelectorAll('figure').forEach((f,i)=>{
+     f.querySelector('strong').textContent=i?'Parallel':'Single';
+     f.querySelector('span').textContent=i?(({1:6,8:7}[id]??8)+'/8 settled'):'Rank '+({6:3,7:2}[id]||1);
+     const [base,over]=f.querySelectorAll('img');
+     over.hidden=true;
+     base.src='renders/'+(i?'parallel'+id:(white?'Focus':prefix)+'-clean')+'.webp';
+     base.alt=names[id]+(i?' parallel placements':' single placement')
+   });
+   return
+ }
+ $('note').textContent=id===5?'Settled · y +12 mm':'Settled';
+ document.querySelectorAll('figure').forEach((f,i)=>{
+   f.querySelector('strong').textContent=white?(i?'Revised':'Original · Seed '+seed):(i?'Placement density':'Scene');
+   f.querySelector('span').textContent='Rank '+(white?(!i&&seed===0?2:1):({6:3,7:2}[id]||1));
+   const [base,over]=f.querySelectorAll('img');
+   const key=prefix+(!i&&white?seed:'');
+   base.src='renders/'+key+'-clean.webp';base.alt=names[id];
+   over.hidden=!white&&!i;
+   over.src='renders/'+(key+(!i&&white?'':'-map'))+'.webp'
+ })
+}
+$('alpha').oninput=()=>{document.documentElement.style.setProperty('--opacity',$('alpha').value/100);document.querySelector('output').value=$('alpha').value+'%'};
+$('scene').onchange=draw;draw();
+</script>
+</html>
