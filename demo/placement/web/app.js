@@ -61,7 +61,7 @@ document.querySelector("main").addEventListener(
 );
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
-  () => new Worker("./physics.js?v=11", { type: "module" }),
+  () => new Worker("./physics.js?v=17", { type: "module" }),
 );
 let world,
   config,
@@ -506,11 +506,11 @@ async function load() {
     (tile.offsetWidth - gallery.clientWidth) / 2;
   const url = "./data/" + index;
   const [res, glb, plan, loaded, buffer] = await Promise.all([
-    fetch(url + ".json?v=11"),
-    new GLTFLoader().loadAsync(url + ".glb?v=11"),
-    fetch(url + "-arm.json?v=15").then((r) => r.json()),
+    fetch(url + ".json?v=17"),
+    new GLTFLoader().loadAsync(url + ".glb?v=17"),
+    fetch(url + "-arm.json?v=17").then((r) => r.json()),
     fleet,
-    fetch(url + "-motion.bin?v=15").then((r) => r.arrayBuffer()),
+    fetch(url + "-motion.bin?v=17").then((r) => r.arrayBuffer()),
   ]);
   config = await res.json();
   arms = loaded;

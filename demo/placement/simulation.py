@@ -41,7 +41,15 @@ class Placement:
         self.base.ctrl[:6] = data.qpos[:6]
         # Keep the release object clear of the props while they settle.
         self.base.qpos[self.q : self.q + 3] = [-10, -10, 50]
-        # Glasses in the genre preset roll for several seconds after landing.
+        if name == "Books by genre":
+            # The recorded glasses overlap on the top tier. Stand them on
+            # the unused middle shelf, leaving the book targets clear.
+            shelf = self.base.xpos[model.body("shelf_row2").id]
+            for glass, dy in [("obj_wine_01", -0.175), ("obj_wine_02", -0.05)]:
+                q = model.jnt_qposadr[model.body(glass).jntadr[0]]
+                # Shelf half thickness 5 mm, glass origin 91.1 mm above foot.
+                self.base.qpos[q : q + 3] = shelf + [0, dy, 0.0965]
+                self.base.qpos[q + 3 : q + 7] = UP
         seconds = 20 if name == "Books by genre" else 2
         mj.mj_step(model, self.base, nstep=round(seconds / model.opt.timestep))
         self.steps = round(1 / 30 / model.opt.timestep)

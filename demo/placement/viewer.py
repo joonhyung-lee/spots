@@ -8,7 +8,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import viser
-from mjlab.viewer.viser import MjlabViserScene
+from mjviser import ViserMujocoScene
 from PIL import Image, ImageDraw
 from scipy.stats import gaussian_kde
 
@@ -95,6 +95,12 @@ def load_scene(name):
             model.body(body).quat[:] = pose[3:]
         data.qpos[:] = POSES[key]["qpos"]
     mujoco.mj_forward(model, data)
+    for marker in ("tcp_link", "camera_center"):
+        model.geom_rgba[
+            model.geom_bodyid
+            == mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, marker),
+            3,
+        ] = 0
     # Only change viewer materials. Never alter the simulation XML.
     model.geom_rgba[model.geom_group == 3, 3] = 0
     if name in BOOKS:
@@ -139,6 +145,40 @@ def load_scene(name):
     return model, data, xyz, span
 
 
+DENSITY_LEVELS = (0, 0.25, 0.5, 0.75, 1)
+DENSITY_RGBA = np.array(
+    [
+        [255, 255, 255, 0],
+        [188, 218, 255, 90],
+        [99, 164, 246, 175],
+        [31, 99, 208, 228],
+        [5, 35, 120, 255],
+    ]
+)
+DENSITY_ALPHA = DENSITY_RGBA[:, 3]
+
+
+def density_rgba(values):
+    return (
+        np.stack(
+            [np.interp(values, DENSITY_LEVELS, channel) for channel in DENSITY_RGBA.T],
+            axis=-1,
+        )
+        .round()
+        .astype(np.uint8)
+    )
+
+
+def density_bar(gui):
+    stops = ", ".join("#" + bytes(row.astype(np.uint8)).hex() for row in DENSITY_RGBA)
+    return gui.add_html(
+        '<div style="display:flex;align-items:center;gap:8px;font-size:12px">0'
+        f'<div style="flex:1;height:9px;border-radius:5px;background:linear-gradient(90deg,{stops});'
+        'border:1px solid #d8e2ef"></div>1</div>',
+        visible=False,
+    )
+
+
 def density(xyz, span, method):
     if method == "Revised":
         weights = stability_weights(span) if span is not None else None
@@ -176,18 +216,7 @@ def density(xyz, span, method):
     layers = []
     for z, grid in zip(levels, grids):
         value = np.exp(grid - peak)
-        rgba = np.stack(
-            [
-                np.interp(value, [0, 0.08, 0.35, 1], channel)
-                for channel in (
-                    [45, 20, 0, 0],
-                    [212, 203, 168, 76],
-                    [223, 207, 166, 99],
-                    [0, 135, 214, 250],
-                )
-            ],
-            axis=-1,
-        ).astype(np.uint8)
+        rgba = density_rgba(value)
         markers = Image.new("RGBA", (width, height))
         draw = ImageDraw.Draw(markers)
         for rank, i in reversed(list(enumerate(order))):
@@ -269,6 +298,7 @@ class Viewer:
             "Density", ("Revised", *(f"Seed {i}" for i in range(5)))
         )
         self.opacity = gui.add_slider("Map %", min=0, max=100, step=5, initial_value=45)
+        self.legend = density_bar(gui)
         self.markers = gui.add_checkbox("Candidates", initial_value=False)
         self.mode = gui.add_dropdown("View", ("Parallel", "Single"))
         self.count = gui.add_slider("Trials", min=2, max=10, step=1, initial_value=8)
@@ -329,7 +359,7 @@ class Viewer:
                 )
                 self.overlay = Overlay(self.server, model, ids.tolist())
                 model.geom_group[ids] = 4
-            self.render = MjlabViserScene(self.server, model, num_envs=1)
+            self.render = ViserMujocoScene(self.server, model, num_envs=1)
             self.server.scene.configure_environment_map(
                 "warehouse", environment_intensity=0.67
             )
@@ -472,6 +502,7 @@ class Viewer:
         with self.lock:
             if self.xyz is None:
                 self.info.content = "XML preview · No paired samples"
+                self.legend.visible = False
                 self.layers = []
                 return
             white = self.current == WHITE
@@ -488,6 +519,7 @@ class Viewer:
 
     def draw(self):
         with self.lock:
+            self.legend.visible = bool(self.layers) and self.opacity.value > 0
             for i, (center, size, rgba, markers) in enumerate(self.layers):
                 pixels = rgba.copy()
                 pixels[:, :, 3] = pixels[:, :, 3] * (self.opacity.value / 100)

@@ -10,6 +10,7 @@ import mujoco as mj
 import numpy as np
 import trimesh
 from mjviser.conversions import merge_geoms
+from scipy.ndimage import gaussian_filter1d
 
 MODEL = Path(__file__).resolve().parents[2] / "asset/ur5e/ur5e_rg2_d435i.xml"
 X, Y, Z = np.eye(3)
@@ -78,8 +79,18 @@ def setup(i):
     )
 
 
-def path(i, target):
+def vertical_insert(i, target):
+    # Central White Rack slots have room for a vertical wrist. The outer
+    # slots require the angled approach to stay in reach of the fixed base.
+    return i == 0 and 0.79 <= target[0] <= 0.83
+
+
+def path(i, target, *, placement_z=None):
     base, pick, u, jaw, offset, closed = setup(i)
+    vertical = vertical_insert(i, target)
+    if vertical:
+        u = -Z
+        offset = 0.021 * jaw - 0.114 * u
     pick = np.array(pick)
     if i == 8:
         pick[1] = -0.445
@@ -93,8 +104,28 @@ def path(i, target):
     else:
         via = target + (0.04 if i >= 9 else 0.16 if i == 2 else 0.08) * Z
         up = pick + (0.29 if i == 2 else 0.19) * Z
-    # Keep carry clearance. Small Rack needs a shorter descent to retain pad contact.
-    if i < 3:
+    # Black Rack has a lower free-drop start. Keep the same carry height
+    # and compensate for the plate drifting toward +Y during transport.
+    if i == 1:
+        via = target + 0.230 * Z
+        target = target - 0.075 * Z - 0.018 * Y
+    elif vertical:
+        # Approach from the open side before lowering. Compensate for the
+        # offset between the gripped rim and the plate centre.
+        if target[1] < 0.35:
+            via = via - 0.040 * X
+            target = target - 0.19 * Z - 0.034 * X + 0.005 * Y
+        else:
+            via = via - 0.028 * X
+            target = target - 0.19 * Z - 0.036 * X
+    elif i == 0 and target[1] > 0.40 and 0.77 < target[0] < 0.79:
+        # Rear inner slot, angled wrist.
+        via = via - 0.02 * X
+        target = target - 0.14 * Z - 0.02 * X
+    elif i == 0 and target[1] > 0.40 and target[0] > 0.95:
+        # Open above the rear divider before the fingers reach the next rim.
+        target = target - 0.115 * Z - 0.02 * X
+    elif i < 3:
         target = target - (0.124 if i == 2 else 0.140) * Z
     waypoints = [(78, via)]
     if i in (7, 8) and target[0] > 1 and target[1] < 0.25:
@@ -103,6 +134,12 @@ def path(i, target):
             (84, np.array([0.98, 0.36, 0.89])),
         ]
 
+    if placement_z is not None:
+        # Keep the high transit waypoint. Only the final descent follows
+        # the measured support height, with an eased stop before opening.
+        target = target.copy()
+        target[2] = placement_z
+
     # Two timeline ticks per sample, release at 4.8 seconds.
     def curve(points):
         out = []
@@ -110,7 +147,11 @@ def path(i, target):
             t = np.arange(2 * (b - a)) / (2 * (b - a))
             if np.ndim(v):
                 t = t[:, None]
-            out.extend(v + (w - v) * t * t * (3 - 2 * t))
+            if vertical:
+                # Zero speed and acceleration at the ends of each phase.
+                out.extend(v + (w - v) * t**3 * (10 - 15 * t + 6 * t * t))
+            else:
+                out.extend(v + (w - v) * t * t * (3 - 2 * t))
         return np.array(out + [points[-1][1]])
 
     obj = curve(
@@ -140,6 +181,9 @@ def path(i, target):
             (130, closed + 0.11),
         ]
     )
+    if vertical:
+        # Blend Cartesian corners before IK, never the measured object poses.
+        obj = gaussian_filter1d(obj, 7, axis=0, mode="nearest")
     w = (
         obj
         + offset
@@ -265,15 +309,20 @@ def model(i, folder):
     return m
 
 
-def rollout(i, m, target):
+def initial_state(m, q, obj):
     d = mj.MjData(m)
-    q, obj = path(i, target)
     # The only state assignment is the starting configuration. After this the
     # object is free, with no weld, external wrench, pose reset or scripted fall.
     d.qpos[:6] = q[0, :6]
     d.qpos[6:12] = COUPLING * q[0, 6]
     d.qpos[12:15] = obj[0]
     mj.mj_forward(m, d)
+    return d
+
+
+def rollout(i, m, target, *, check_rack=False, placement_z=None, on_frame=None):
+    q, obj = path(i, target, placement_z=placement_z)
+    d = initial_state(m, q, obj)
     assert m.opt.timestep == 0.002 and m.jnt_qposadr[12] == 12
     r = np.arange(3600) / 12
     ref = np.stack([np.interp(r, np.arange(len(q)), p) for p in q.T[:6]], axis=1)
@@ -283,19 +332,43 @@ def rollout(i, m, target):
     damping = np.array([25, 25, 25, 6, 6, 6])
     closed = max(0, q[50, 6] - (0.25 if i < 8 else 0.165 if i == 10 else 0.10))
     opened = min(1.0, q[50, 6] + 0.35)
+    vertical = vertical_insert(i, target)
+    if vertical:
+        closed = 0.11
     grip = np.interp(r, [0, 32, 46, 200, 210], [0.89, 0.89, closed, closed, opened])
+    if vertical:
+        grip = gaussian_filter1d(grip, 32)
     # Six arm joints, six finger joints, target xyz + wxyz, pad forces (N).
     frames = np.zeros((601, 21), dtype="<f4")
     frames[0, :19] = d.qpos[:19]
     pads = [m.geom("pad1").id, m.geom("pad2").id]
     force = np.zeros(6)
     blocked = False
+    if check_rack:
+        plate = m.body("b24").id
+        neighbours = {m.body("b25").id, m.body("b26").id}
+        rack = m.body("b29").id
+    if on_frame:
+        on_frame(d)
     for n in range(3600):
         d.ctrl[:6] = (
             feed[n] + (d.qfrc_bias[:6] + damping * (vel[n] - d.qvel[:6])) / gains
         )
         d.ctrl[6] = grip[n]
         mj.mj_step(m, d)
+        if check_rack:
+            # Check even the five substeps between exported frames. The plate
+            # must meet the rack, but must not knock either existing plate.
+            for contact in d.contact:
+                moving, other = sorted(m.geom_bodyid[contact.geom])
+                if 0 < moving <= plate and (
+                    other in neighbours or (moving < plate and other == rack)
+                ):
+                    raise ValueError(
+                        f"White Rack collision at {d.time:.3f}s: {moving}, {other}"
+                    )
+        if on_frame and (n + 1) % 18 == 0:
+            on_frame(d)
         if (n + 1) % 6:
             continue
         frame = frames[(n + 1) // 6]
@@ -333,7 +406,10 @@ def export(folder, i):
         if i < 3
         else []
     )
-    results = [rollout(i, m, np.array(t) + Z * data["lift"]) for t in data["poses"]]
+    results = [
+        rollout(i, m, np.array(t) + Z * data["lift"], check_rack=i == 0)
+        for t in data["poses"]
+    ]
     frames, metrics = zip(*results, strict=True)
     np.stack(frames).tofile(folder / f"{i}-motion.bin")
     (folder / f"{i}-arm.json").write_text(

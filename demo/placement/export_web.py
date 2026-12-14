@@ -61,7 +61,7 @@ def collision(m, asset, parent, g):
     ET.SubElement(parent, "geom", type=kind, **props)
 
 
-def export(folder, index, name):
+def export(folder, index, name, *, live=False):
     m, d, xyz, span = load_scene(name)
     sim = Placement(name, m, d)
     layers, order, evaluate = density(xyz, span, "Revised")
@@ -83,7 +83,16 @@ def export(folder, index, name):
             sim.base.qpos[mug + 2] += 2 * extent + 0.0002
         mj.mj_forward(m, sim.base)
     metadata = {}
-    if name in SITES:
+    if name == "Black rack":
+        # Keep the original density field, but sample the interior slots only.
+        center = sim.base.xpos[m.body("kitchen-drainer").id, :2]
+        interior = np.all(abs(xyz[:, :2] - center) <= [0.105, 0.043], axis=1)
+        sim.lift = -0.100
+        ids = [j for j in order if interior[j] and sim.clear(xyz[j])][:8]
+        assert len(ids) == 8
+        pts, values = releases(sim, xyz, ids, 8, evaluate)
+        planes = project(name, layers)
+    elif name in SITES:
         sim.lift = {"Books by genre": 0.018, "Fruit": 0.04}.get(name, sim.lift)
         pts, values, planes, metadata = focus(name, m, sim.base, evaluate, layers)
         assert all(sim.clear(p) for p in pts), name
@@ -104,6 +113,11 @@ def export(folder, index, name):
     for i, parent in enumerate(m.body_parentid):
         if parent in arm:
             arm.add(i)
+    # Omit unused side-table props from Viser only. Keep the physics model intact.
+    side_props = {
+        "Fruit": {"ycb-lemon", "ycb-orange"},
+        "Can and trays": {"ycb-apple"},
+    }.get(name, set())
     shapes = {}
     ids = [sim.body] + [i for i in range(1, m.nbody) if i != sim.body and i not in arm]
     for i in ids:
@@ -135,7 +149,7 @@ def export(folder, index, name):
             )
         for g in physical:
             collision(m, asset, node, g)
-        if not visual:
+        if not visual or (live and not target and body.name in side_props):
             continue
         key = tuple(
             (
@@ -150,7 +164,7 @@ def export(folder, index, name):
         )
         if key not in shapes:
             mesh = merge_geoms(m, visual)
-            if target:
+            if target and not live:
                 hull = mesh.convex_hull
                 outline = {
                     "vertices": hull.vertices.round(6).tolist(),
@@ -185,6 +199,8 @@ def export(folder, index, name):
     check = mj.MjModel.from_xml_string(xml)
     assert check.body(1).name == f"b{sim.body}" and check.jnt_qposadr[0] == 0
     (folder / f"{index}.xml").write_text(xml)
+    if live:
+        return sim, scene, planes, pts, values
     scene.export(str(folder / f"{index}.glb"))
     maps = []
     for j, (center, size, rgba, _) in enumerate(planes):

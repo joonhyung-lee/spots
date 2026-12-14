@@ -1,1 +1,13 @@
-<svg viewBox="0 0 1350 56" role="img" aria-label="Parallel releases to weighted KDE to samples" xmlns="http://www.w3.org/2000/svg"><defs><marker id="f1_a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#111" stroke-width="1.6"/></marker><marker id="f1_na" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#e2473b"/></marker></defs><path d="M421,29 L478,29" fill="none" stroke="#111" stroke-width="2" marker-end="url(#f1_a)"/><path d="M871,29 L928,29" fill="none" stroke="#111" stroke-width="2" marker-end="url(#f1_a)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2250 1032" role="img"
+     aria-label="Physical stability and contextual reasoning jointly guide placement candidates, followed by execution"
+     fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="var(--physical)">
+    <path d="M485 261h78m-18-18 18 18-18 18"/>
+    <path d="M998 261h45q40 0 40 40v175q0 40 40 40"/>
+  </g>
+  <g stroke="var(--semantic)">
+    <path d="M485 771h78m-18-18 18 18-18 18"/>
+    <path d="M998 771h45q40 0 40-40V556q0-40 40-40"/>
+  </g>
+  <path stroke="#50647a" d="M1123 516h44m-18-18 18 18-18 18M1668 516h64m-18-18 18 18-18 18"/>
+</svg>

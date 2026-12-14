@@ -68,6 +68,15 @@ def verify(folder):
             lift = track[176, 14] - track[0, 14]
             assert lift > 0.07 and both.mean() >= 0.90, label
             assert (track[520:, 19:] == 0).all(), label
+            if i == 0 and j < 2:
+                # A bilateral grasp can still push the plate across the rack.
+                # Check the two highest-ranked insertions after release.
+                assert np.linalg.norm(track[-1, 12:14] - target[:2]) < 0.03, label
+                assert track[400, 14] - track[400:, 14].min() < 0.02, label
+                assert np.ptp(track[520:, 12:15], axis=0).max() < 0.002, label
+                # Plate normal is local +Z. Upright plates have horizontal normals.
+                normal_z = 1 - 2 * np.sum(track[-1, 16:18] ** 2)
+                assert abs(normal_z) < np.sin(np.deg2rad(12)), label
             contact_counts.append(both.sum())
             lifts.append(lift)
             grasped += 1
@@ -81,6 +90,12 @@ def verify(folder):
             d = mj.MjData(model)
             d.qpos[:3] = np.array(target) + [0, 0, spec["lift"]]
             mj.mj_step(model, d, nstep=1200)
+            if spec["name"] == "Books by genre":
+                mj.mj_forward(model, d)
+                for glass in ("b39", "b40"):
+                    body = d.body(glass)
+                    assert body.xmat[8] > 0.99, (label, glass, "tilted")
+                    assert abs(body.xpos[2] - 1.096) < 0.003, (label, glass, "off shelf")
             for pos in (track[-1, 12:15], d.qpos[:3]):
                 assert inside(pos, region) and abs(pos[2] - target[2]) < 0.135, (
                     label,

@@ -2,7 +2,7 @@
 
 import numpy as np
 import viser
-from mjlab.viewer.viser import MjlabViserScene
+from mjviser import ViserMujocoScene
 
 from .parallel import Overlay, releases, rollout, stroke
 from .simulation import DROPS, Placement
@@ -39,7 +39,7 @@ def check():
         for name in SCENES:
             server.scene.reset()
             m, d, p, span = load_scene(name)
-            scene = MjlabViserScene(server, m, num_envs=1)
+            scene = ViserMujocoScene(server, m, num_envs=1)
             scene.camera_tracking_enabled = False
             scene.update_from_mjdata(d)
             np.testing.assert_array_equal(scene._scene_offset, 0)

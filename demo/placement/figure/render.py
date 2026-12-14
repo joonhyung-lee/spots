@@ -1,8 +1,8 @@
 """Build a standalone HTML figure and capture a looping README animation."""
 
+import argparse
 import base64
 import subprocess
-import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "renders" / "density.gif"
 
 
-def render(data, mesh):
+def render(data, assets, teaser=False):
     html = data.with_name("density.html")
     js = subprocess.check_output(
         ["esbuild", str(HERE / "figure.js"), "--bundle", "--minify"],
@@ -24,7 +24,9 @@ def render(data, mesh):
         "<script>const D="
         + data.read_text()
         + ';const GLB="'
-        + base64.b64encode(mesh.read_bytes()).decode()
+        + base64.b64encode((assets / "0.glb").read_bytes()).decode()
+        + '";const UR5E="data:model/gltf-binary;base64,'
+        + base64.b64encode((assets / "ur5e.glb").read_bytes()).decode()
         + '";'
         + js
         + "</script>"
@@ -34,36 +36,54 @@ def render(data, mesh):
             channel="chrome", args=["--enable-unsafe-swiftshader"]
         )
         page = browser.new_page(
-            viewport={"width": 1350, "height": 520}, device_scale_factor=1.5
+            viewport={"width": 2250, "height": 740}, device_scale_factor=1
         )
         page.on("pageerror", lambda error: print(error, flush=True))
         page.goto(html.as_uri())
         page.wait_for_function("!!window.frameAt")
-        for index, k in enumerate([60, *range(61)]):
-            page.evaluate("k=>window.frameAt(k)", k)
-            page.locator("main").screenshot(path=f"{tmp}/{index:03d}.png")
+        if teaser:
+            page.evaluate("window.makeTeaser()")
+            page.locator("body").screenshot(
+                path=str(OUT.with_name("SPOTS-teaser.jpg")), quality=98
+            )
+            return
+        top = int(page.locator("main").bounding_box()["y"])
+        for index in range(91):
+            page.evaluate("i=>window.frameAt(i)", index)
+            page.locator("body").screenshot(path=f"{tmp}/{index:03d}.png")
         browser.close()
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-y",
-                "-framerate",
-                "12",
-                "-i",
-                f"{tmp}/%03d.png",
-                "-vf",
-                "scale=1620:-2:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
-                "-loop",
-                "0",
-                "-final_delay",
-                "320",
-                str(OUT),
-            ],
-            check=True,
-        )
+        # The Quick Starts section already has a title above its animation.
+        for path, crop in [
+            (OUT, f"crop=iw:ih-{top}:0:{top},"),
+            (OUT.with_name("SPOTS-teaser.gif"), ""),
+        ]:
+            subprocess.run(
+                [
+                    "ffmpeg",
+                    "-v",
+                    "error",
+                    "-y",
+                    "-framerate",
+                    "12",
+                    "-i",
+                    f"{tmp}/%03d.png",
+                    "-vf",
+                    crop
+                    + "split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+                    "-loop",
+                    "0",
+                    "-final_delay",
+                    "200",
+                    str(path),
+                ],
+                check=True,
+            )
 
 
 if __name__ == "__main__":
-    render(*[Path(s).resolve() for s in sys.argv[1:]])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("data", type=Path)
+    parser.add_argument("assets", type=Path)
+    parser.add_argument("--teaser", action="store_true")
+    args = parser.parse_args()
+    render(args.data.resolve(), args.assets.resolve(), args.teaser)

@@ -1,1 +1,7 @@
 *.DS_Store
+.venv/
+__pycache__/
+
+# Local render drafts and preview server
+/demo/placement/teaser/
+/demo/placement/preview.py

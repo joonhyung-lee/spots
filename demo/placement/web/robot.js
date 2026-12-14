@@ -8,13 +8,13 @@ const y = new T.Vector3(0, 1, 0),
   z = new T.Vector3(0, 0, 1);
 let model;
 
-export async function robots(scene) {
-  model ??= new GLTFLoader().loadAsync("./data/ur5e.glb?v=9");
+export async function robots(scene, url = "./data/ur5e.glb?v=9", count = 8) {
+  model ??= new GLTFLoader().loadAsync(url);
   const template = (await model).scene;
   template.getObjectByName("link11").traverse((p) => {
     p.userData.gripper = true;
   });
-  return Array.from({ length: 8 }, () => {
+  return Array.from({ length: count }, () => {
     const root = template.clone();
     root.visible = false;
     scene.add(root);

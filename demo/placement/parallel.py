@@ -4,7 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-from mjlab.viewer.viser import merge_geoms
+from mjviser.conversions import merge_geoms
 from scipy.spatial.transform import Rotation
 
 
