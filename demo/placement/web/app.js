@@ -35,42 +35,21 @@ Object.assign(light.shadow.camera, {
 light.shadow.mapSize.set(1024, 1024);
 light.shadow.normalBias = 0.002;
 scene.add(light, light.target, new T.HemisphereLight(0xffffff, 0xe3edf3, 1.58));
-const names = [
-  "White rack",
-  "Black rack",
-  "Small rack",
-  "Bookshelf",
-  "Dense bookshelf",
-  "Small bookshelf",
-  "Books by genre",
-  "Books and glass",
-  "Category shelf",
-  "Category trays",
-  "Fruit",
-  "Can and trays",
-];
-const previews = names.map((name, i) => {
-  $("scene").add(new Option(name, i));
-  const button = document.createElement("button");
-  const image = new Image();
-  image.alt = "";
-  image.loading = "lazy";
-  image.src = "./gallery/" + i + ".gif";
-  const caption = document.createElement("span");
-  caption.textContent = name;
-  button.title = name;
-  button.setAttribute("aria-label", name);
-  button.append(image, caption);
+const previews = $("gallery").querySelectorAll("button");
+previews.forEach((button, i) => {
   button.onclick = () => {
-    $("scene").value = i;
-    simulate(true);
+    $("gallery").classList.remove("guide");
+    if (i === index && paths.length) {
+      pause();
+      draw(0);
+      play();
+    } else {
+      index = i;
+      simulate(true);
+    }
     if (matchMedia("(max-width: 959px)").matches)
       $("stage").scrollIntoView({ block: "start" });
   };
-  const group = i < 3 ? 0 : i < 9 ? 1 : 2;
-  const nextHeading = $("gallery").querySelectorAll("h3")[group + 1];
-  $("gallery").insertBefore(button, nextHeading ?? null);
-  return button;
 });
 const workers = Array.from(
   { length: Math.min(4, navigator.hardwareConcurrency || 2) },
@@ -304,8 +283,7 @@ function play() {
   animation = requestAnimationFrame(tick);
 }
 function busy(flag) {
-  for (const id of ["run", "start", "scene", "count", "time"])
-    $(id).disabled = flag;
+  for (const id of ["run", "start", "count", "time"]) $(id).disabled = flag;
   for (const button of previews) button.disabled = flag;
   for (const button of $("scores").children) button.disabled = flag;
 }
@@ -320,7 +298,6 @@ function dispose() {
   });
 }
 async function load() {
-  index = +$("scene").value;
   previews.forEach((button, i) =>
     button.setAttribute("aria-pressed", i === index),
   );
@@ -434,7 +411,6 @@ async function simulate(change) {
     busy(false);
   }
 }
-$("scene").onchange = () => simulate(true);
 $("count").onchange = () => simulate(false);
 $("run").onclick = play;
 $("start").onclick = () => {
@@ -466,5 +442,5 @@ if (window.frameElement) {
   }).observe(document.querySelector("main"));
 }
 const initial = Number(new URLSearchParams(location.search).get("scene"));
-if (names[initial]) $("scene").value = initial;
+index = previews[initial] ? initial : 0;
 simulate(true);

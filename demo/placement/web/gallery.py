@@ -32,11 +32,11 @@ FRAMES = [
 
 def capture(page, index):
     if index:
-        page.select_option("#scene", str(index))
+        page.locator("#gallery button").nth(index).click()
     page.wait_for_function("!document.querySelector('#run').disabled")
     page.click("#run")
     page.wait_for_function("!document.querySelector('#run').disabled")
-    status = page.locator("#scene option:checked").inner_text()
+    status = page.locator("#gallery button[aria-pressed=true] span").inner_text()
     assert page.locator("#action").inner_text() == "Pause", status
     assert page.locator("#scores button").count() == 8
     assert page.locator("#ticks span").all_text_contents() == [
@@ -97,7 +97,7 @@ if __name__ == "__main__":
         page.goto(sys.argv[1])
         page.add_style_tag(content="#stage{width:480px;height:390px;min-height:0}")
         page.wait_for_function("!document.querySelector('#run').disabled")
-        assert page.locator("#scene option").count() == 12
+        assert page.locator("#gallery button").count() == 12
         for i in range(12):
             capture(page, i)
             assert not errors, errors
