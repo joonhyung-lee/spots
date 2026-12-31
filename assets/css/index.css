@@ -28,7 +28,41 @@ body {
 }
 
 
-.publication-title {
+.video-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 80rem;
+  margin: 0 auto 1.5rem;
+}
+
+.video-pair .title {
+  margin-bottom: 1rem;
+}
+
+.video-pair video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #e5e5e5;
+}
+
+.teaser .subtitle {
+  max-width: 60rem;
+  margin: 0 auto;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (max-width: 768px) {
+  .video-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teaser .subtitle {
+    font-size: 1rem;
+  }
 }
 
 .publication-banner {
