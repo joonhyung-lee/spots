@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="assets/css/fontawesome.all.min.css">
   <link rel="stylesheet"
   href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="assets/css/index.css">
+  <link rel="stylesheet" href="assets/css/index.css?v=concepts">
 
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
   <script src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
@@ -74,7 +74,7 @@
       <div class="container is-max-desktop">
         <div class="columns is-centered">
           <div class="column has-text-centered">
-            <h1 class="title is-1 publication-title">SPOTS: Stable Placement of Objects with Reasoning in Semi-Autonomous Teleoperation Systems</h1>
+            <h1 class="title is-1 publication-title">SPOTS: <mark class="stability">Stable Placement</mark> of Objects with <mark class="reasoning">Reasoning</mark> in Semi-Autonomous Teleoperation Systems</h1>
             <div class="is-size-5 publication-authors">
               <!-- Paper authors -->
               <span class="author-block">
@@ -200,9 +200,9 @@
       </div>
     </div>
     <p class="subtitle">
-      <strong>SPOTS</strong> is an approach to a semi-autonomous teleoperation framework that focuses on verifying placement positions with
-      1) a <strong>Stability Verification</strong> (i.e., physics-based simulation) step and
-      2) <strong>Receptacle Reasoning</strong> (i.e., common knowledge) step by utilizing LLMs that understand scene contexts and reason about the corresponding task without learning.
+      <span><strong>SPOTS</strong> is an approach to a semi-autonomous teleoperation framework that focuses on verifying placement positions with</span>
+      <span><span>1) a <strong><mark class="stability">Stability Verification</mark></strong> <span class="definition">(i.e., <mark class="stability">physics-based simulation</mark>) step and</span></span> <span>2) <strong><mark class="reasoning">Receptacle Reasoning</mark></strong> <span class="definition">(i.e., <mark class="reasoning">common knowledge</mark>) step</span></span></span>
+      <span>by utilizing LLMs that understand scene contexts and reason about the corresponding task without learning.</span>
     </p>
   </div>
 </section>
@@ -218,11 +218,11 @@
             Pick-and-place is one of the fundamental tasks in robotics research. 
             However, the attention has been mostly focused on the ``pick'' task, leaving the ``place'' task relatively unexplored. 
             In this paper, we address the problem of placing objects in the context of a teleoperation framework. 
-            Particularly, we focus on two aspects of the place task: stability robustness and contextual reasonableness of object placements. 
-            Our proposed method combines simulation-driven physical stability verification via real-to-sim
-            and the semantic reasoning capability of large language models. 
+            Particularly, we focus on two aspects of the place task: <mark class="stability">stability robustness</mark> and <mark class="reasoning">contextual reasonableness</mark> of object placements.
+            Our proposed method combines <mark class="stability">simulation-driven physical stability verification</mark> via real-to-sim
+            and the <mark class="reasoning">semantic reasoning</mark> capability of large language models.
             In other words, given place context information (e.g., user preferences, object to place, and current scene information), our proposed method outputs a probability distribution over the possible placement candidates, considering the robustness and reasonableness of the place task. 
-            Our proposed method is extensively evaluated in two simulation and one real world environments and we show that our method can greatly increase the physical plausibility of the placement as well as contextual soundness while considering user preferences.
+            Our proposed method is extensively evaluated in two simulation and one real world environments and we show that our method can greatly increase the <mark class="stability">physical plausibility</mark> of the placement as well as <mark class="reasoning">contextual soundness</mark> while considering user preferences.
           </p>
         </div>
       </div>
@@ -237,12 +237,16 @@
     <div class="container">
       <h2 class="title is-3">Framework</h2>
       <div id="framework">
-        <!-- Content here -->
-          <!-- Your image here -->
           <img src="assets/images/fig_overview.png" alt="Overall pipeline of the SPOTS teleoperation framework: stability verification and receptacle reasoning produce recommended placement coordinates."/>
-          <h2 class="content has-text-justified" style="text-align: left;">
-            Overall pipeline of the proposed teleoperation framework. With the scene input, the system checks the physical stability of the correct placement. Then, the system verifies the contextually reasonable positions based on the receptacle reasoning step, considering the scene's context, and recommends the coordinates obtained from both processes to the user.
-          </h2>
+          <p class="content">
+            Overall pipeline of the proposed teleoperation framework. With the scene input, the system checks the <mark class="stability">physical stability</mark> of the correct placement. Then, the system verifies the <mark class="reasoning">contextually reasonable positions</mark> based on the <mark class="reasoning">receptacle reasoning</mark> step, considering the scene's context, and recommends the coordinates obtained from both processes to the user.
+          </p>
+          <figure id="white-rack-scoring-example">
+            <a href="https://github.com/joonhyung-lee/spots/blob/main/demo/placement/README.md#white-rack-scoring-example">
+              <img src="assets/placement/SPOTS-teaser.gif" width="2250" height="1152" loading="lazy"
+                   alt="White Rack scoring example. The UR5e attempts the highest-scoring plate placement among eight candidates.">
+            </a>
+          </figure>
       </div>
     </div>
   </div>
@@ -258,15 +262,15 @@
 
         <!-- First Column -->
         <div class="column is-half">
-          <h2 class="subtitle">\( \textbf{Stability Verification} \)</h2>
+          <h2 class="subtitle"><strong><mark class="stability">Stability Verification</mark></strong></h2>
           <div class="item item-video1">
             <figure class="video-container">
               <video poster="" id="video1" autoplay controls muted loop height="100%">
                 <source src="assets/videos/stability_verification.mp4" type="video/mp4">
               </video>
               <figcaption class="video-caption">
-                We aim to identify regions where objects can be stably placed over a given interaction time \(T\) in simulation. 
-                More specifically, to determine the robustness of the placement stability, small perturbations are injected after the object has been placed.
+                We aim to identify regions where objects can be <mark class="stability">stably placed</mark> over a given interaction time \(T\) in simulation.
+                More specifically, to determine the robustness of the <mark class="stability">placement stability</mark>, small perturbations are injected after the object has been placed.
                 We define the set of points \( \mathcal{P}_{\text{s}} \) to represent coordinates where objects can be placed stably.
                 <!-- : -->
                 <!-- \begin{equation}
@@ -279,14 +283,14 @@
         
         <!-- Second Column -->
         <div class="column is-half">
-          <h2 class="subtitle">\( \textbf{Receptacle Reasoning} \)</h2>
+          <h2 class="subtitle"><strong><mark class="reasoning">Receptacle Reasoning</mark></strong></h2>
           <div class="item item-video1">
             <figure class="video-container">
               <video poster="" id="video1" autoplay controls muted loop height="100%">
                 <source src="assets/videos/receptacle_reasoning.mp4" type="video/mp4">
               </video>
               <figcaption class="video-caption">
-                Though the set of \( \mathcal{P}_{\text{s}} \) points, that are verified in \( \textbf{Stability Verification} \) step, the points are determined to be feasible, it may contain some options that do not consider the context of the scene. 
+                Though the set of \( \mathcal{P}_{\text{s}} \) points, that are verified in <strong><mark class="stability">Stability Verification</mark></strong> step, the points are determined to be feasible, it may contain some options that do not consider the <mark class="reasoning">context of the scene</mark>.
                 Therefore, we aim to analyze the reasonableness within the limited range of \( \mathcal{P}_{\text{s}} \) that corresponds to the current scene's situation and context.
               </figcaption>
             </figure>
@@ -452,7 +456,7 @@
       <div id="Results">        
         <img src="assets/images/fig_stability_check.png" alt="Results of the stability verification module across all experiment environments, showing the low ratio of stable placement coordinates." style="width: 100%;">
         <h2 class="content has-text-justified" style="text-align: left;">
-          Result of stability verification module: Performed for all environments in our experiments, not including reasoning module. The ratio of stable coordinates to the total number of coordinates is very low. This indicates that the task we are assuming is physically difficult to be stably located.
+          Result of <mark class="stability">stability verification module</mark>: Performed for all environments in our experiments, not including <mark class="reasoning">reasoning module</mark>. The ratio of <mark class="stability">stable coordinates</mark> to the total number of coordinates is very low. This indicates that the task we are assuming is physically difficult to be stably located.
         </h2>
 
         <img src="assets/images/fig_sim.png" alt="Simulation comparison of SPOTS against LLM-GROP, Code-as-Policies and Language-to-Reward baselines." style="width: 100%;">
@@ -466,16 +470,16 @@
             <strong>L2R</strong> defines reward parameters that can be optimized, and the reward function is designed for moving a manipulator to a parameterized placement position.
           </p>
           <p style="margin-bottom: 8px;">
-            Our evaluation metrics are the place stability and reasonableness of the suggested object placements. 
-            The stability success rate is based purely on the physical stability of object placement in simulations, whether that object is placed stable (i.e., Sta. S/R). 
-            Reasonableness success rate (i.e., Rea. S/R), on the other hand, is based on whether object placement aligns with the ground truth that we define. Evaluating reasonableness success criteria is manually designed.
-            These metrics assess the overall effectiveness of placements in ensuring both stability and reasonableness.
+            Our evaluation metrics are the place <mark class="stability">stability</mark> and <mark class="reasoning">reasonableness</mark> of the suggested object placements.
+            The <mark class="stability">stability success rate</mark> is based purely on the <mark class="stability">physical stability</mark> of object placement in simulations, whether that object is placed stable (i.e., <mark class="stability">Sta. S/R</mark>).
+            <mark class="reasoning">Reasonableness success rate</mark> (i.e., <mark class="reasoning">Rea. S/R</mark>), on the other hand, is based on whether object placement aligns with the ground truth that we define. Evaluating reasonableness success criteria is manually designed.
+            These metrics assess the overall effectiveness of placements in ensuring both <mark class="stability">stability</mark> and <mark class="reasoning">reasonableness</mark>.
             These specific criteria are the ground truth for confirming appropriate locations in our experimental validation.
             Furthermore, we measure the time taken for the inference and the number of input and output tokens to measure the efficiency of utilizing LLMs. 
           </p>
           <p style="margin-bottom: 8px;">
-            By separating the tasks of predicting receptacles and ensuring physical robustness into two distinct modules, we find that <strong>SPOTS</strong> achieves a higher success rate while using fewer tokens compared to the methods that enforce LLMs to predict both robotic plans while understanding the context.
-            From this experiment, we would like to posit that <strong>SPOTS</strong> has great capability of promptable placement tasks, which considers both physically stable and reasonable regions, and <strong>SPOTS</strong> has a good distribution, where reasonable positions can be sampled.
+            By separating the tasks of <mark class="reasoning">predicting receptacles</mark> and ensuring <mark class="stability">physical robustness</mark> into two distinct modules, we find that <strong>SPOTS</strong> achieves a higher success rate while using fewer tokens compared to the methods that enforce LLMs to predict both robotic plans while understanding the context.
+            From this experiment, we would like to posit that <strong>SPOTS</strong> has great capability of promptable placement tasks, which considers both <mark class="stability">physically stable</mark> and <mark class="reasoning">reasonable regions</mark>, and <strong>SPOTS</strong> has a good distribution, where reasonable positions can be sampled.
           </p>
           </div>
         <!-- Footnotes -->
@@ -504,9 +508,9 @@
           </video>
           <h2 class="content has-text-justified" style="text-align: left;">
             In this experiment, we consider a scene with different objects placed on a desk. 
-            We designed a task that categorizes objects based on similarity. The reasoning criteria, termed <strong>similarity</strong>, varies for each experiment and serves as the ground truth for evaluating reasoning abilities.
-            Each type of <strong>similarity</strong> was evaluated five times, and performance was measured using the overall success rate (i.e., both Sta. S/R and Rea. S/R).
-            From this experiment, we insist that the reasonable place varies depending on the task description given as input. Furthermore, we are able to accurately determine the stable positions to place the objects by reconstructing the robot's ego-centric view with the real-to-sim method.
+            We designed a task that categorizes objects based on similarity. The <mark class="reasoning">reasoning criteria</mark>, termed <strong>similarity</strong>, varies for each experiment and serves as the ground truth for evaluating reasoning abilities.
+            Each type of <strong>similarity</strong> was evaluated five times, and performance was measured using the overall success rate (i.e., both <mark class="stability">Sta. S/R</mark> and <mark class="reasoning">Rea. S/R</mark>).
+            From this experiment, we insist that the <mark class="reasoning">reasonable place</mark> varies depending on the task description given as input. Furthermore, we are able to accurately determine the <mark class="stability">stable positions</mark> to place the objects by reconstructing the robot's ego-centric view with the real-to-sim method.
           </h2>
         </div>
       </div>
