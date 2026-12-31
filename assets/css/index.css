@@ -69,17 +69,17 @@ body {
 mark.stability,
 mark.reasoning {
   color: inherit;
-  background: linear-gradient(transparent 38%, var(--highlight) 38% 94%, transparent 94%);
+  background: linear-gradient(transparent 45%, var(--highlight) 45% 92%, transparent 92%);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
 mark.stability {
-  --highlight: #addaff;
+  --highlight: rgba(38, 139, 255, 0.18);
 }
 
 mark.reasoning {
-  --highlight: #a8efc5;
+  --highlight: rgba(16, 185, 105, 0.18);
 }
 
 #white-rack-scoring-example {
